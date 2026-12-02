@@ -60,6 +60,21 @@ export async function requireUser(options) {
     return { user, profile };
 }
 
+// Fresh Firebase ID token (the SDK refreshes it automatically when it is close to expiring).
+export async function idToken() {
+    const user = await authReady;
+    if (!user) throw new Error("Not signed in.");
+    return user.getIdToken();
+}
+
+// fetch() with the signed-in user's token, for the server's [Authorize]d endpoints.
+export async function apiFetch(url, init) {
+    const options = init || {};
+    const headers = new Headers(options.headers || {});
+    headers.set("Authorization", `Bearer ${await idToken()}`);
+    return fetch(url, { ...options, headers });
+}
+
 export async function currentUser() {
     return authReady;
 }

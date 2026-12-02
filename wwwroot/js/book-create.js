@@ -4,7 +4,7 @@ import {
     ref,
     set
 } from "./firebase.js";
-import { requireUser, friendlyError } from "./session.js";
+import { requireUser, friendlyError, apiFetch } from "./session.js";
 
 const form = document.getElementById("create-book-form");
 const error = document.getElementById("error");
@@ -73,7 +73,7 @@ lookupButton.addEventListener("click", async function () {
     setSearchStatus("Searching Google Books...", false);
 
     try {
-        const response = await fetch(`/Book/Search?isbn=${encodeURIComponent(isbn)}`);
+        const response = await apiFetch(`/Book/Search?isbn=${encodeURIComponent(isbn)}`);
         if (!response.ok) {
             let detail = `Book lookup returned HTTP ${response.status}.`;
             if ((response.headers.get("content-type") || "").includes("json")) {
