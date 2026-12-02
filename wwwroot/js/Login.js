@@ -4,8 +4,10 @@ import {
     signInWithEmailAndPassword,
     sendPasswordResetEmail,
     ref,
-    get
+    get,
+    set
 } from "./firebase.js";
+import { friendlyError, dashboardFor } from "./session.js";
 
 const form = document.getElementById("login-form");
 const error = document.getElementById("error");
@@ -57,7 +59,7 @@ resetForm.addEventListener("submit", async function (event) {
         if (firebaseError.code === "auth/user-not-found") {
             showResetSuccess("If an account exists for that email address, a password reset link has been sent.");
         } else {
-            showResetError(`Could not send a reset email: ${firebaseError.message}`);
+            showResetError(friendlyError(firebaseError));
         }
     } finally {
         resetButton.disabled = false;
@@ -80,6 +82,10 @@ form.addEventListener("submit", async function (event) {
         return;
     }
 
+    const submitButton = form.querySelector("button[type=submit]");
+    submitButton.disabled = true;
+    error.classList.add("d-none");
+
     try {
         const credential = await signInWithEmailAndPassword(auth, email, password);
         const user = credential.user;
@@ -93,14 +99,23 @@ form.addEventListener("submit", async function (event) {
 
         const profile = snapshot.val();
 
-        if (profile.role === "Buyer") {
-            window.location.href = "/Buyer/Index";
-        } else if (profile.role === "Seller") {
-            window.location.href = "/Seller/Index";
-        } else {
+        if (profile.role !== "Buyer" && profile.role !== "Seller") {
             showError("Your account role is invalid.");
+            return;
         }
+
+        // Accounts created before public profiles existed get one on next login.
+        try {
+            await set(ref(db, `publicProfiles/${user.uid}`), {
+                fullName: profile.fullName || "",
+                role: profile.role
+            });
+        } catch (profileError) { }
+
+        window.location.href = dashboardFor(profile.role);
     } catch (firebaseError) {
-        showError(firebaseError.message);
+        showError(friendlyError(firebaseError));
+    } finally {
+        submitButton.disabled = false;
     }
 });

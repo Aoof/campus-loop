@@ -1,11 +1,10 @@
 import {
-    auth,
     db,
-    onAuthStateChanged,
     push,
     ref,
     set
 } from "./firebase.js";
+import { requireUser, friendlyError } from "./session.js";
 
 const form = document.getElementById("create-book-form");
 const error = document.getElementById("error");
@@ -76,8 +75,12 @@ lookupButton.addEventListener("click", async function () {
     try {
         const response = await fetch(`/Book/Search?isbn=${encodeURIComponent(isbn)}`);
         if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || `Book lookup returned HTTP ${response.status}.`);
+            let detail = `Book lookup returned HTTP ${response.status}.`;
+            if ((response.headers.get("content-type") || "").includes("json")) {
+                const errorData = await response.json();
+                detail = errorData.message || detail;
+            }
+            throw new Error(detail);
         }
 
         const data = await response.json();
@@ -127,53 +130,53 @@ function showError(text) {
     error.classList.remove("d-none");
 }
 
-onAuthStateChanged(auth, function (user) {
-    if (!user) {
-        window.location.href = "/User/Login";
+const { user } = await requireUser({ role: "Seller" });
+
+form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    error.classList.add("d-none");
+
+    const title = form.elements["Title"].value.trim();
+    const description = form.elements["Description"].value.trim();
+    const price = parseFloat(form.elements["Price"].value);
+    const condition = form.elements["Condition"].value;
+    const category = form.elements["Category"].value;
+
+    if (!title || !description || Number.isNaN(price) || price < 0 || !condition || !category) {
+        showError("Please complete all required listing fields.");
         return;
     }
 
-    form.addEventListener("submit", async function (event) {
-        event.preventDefault();
+    const submitButton = form.querySelector("button[type=submit]");
+    submitButton.disabled = true;
 
-        const title = form.elements["Title"].value.trim();
-        const description = form.elements["Description"].value.trim();
-        const price = parseFloat(form.elements["Price"].value);
-        const condition = form.elements["Condition"].value;
-        const category = form.elements["Category"].value;
+    try {
+        const newRef = push(ref(db, "books"));
+        const now = new Date().toISOString();
 
-        if (!title || !description || Number.isNaN(price) || !condition || !category) {
-            showError("Please complete all required listing fields.");
-            return;
-        }
+        await set(newRef, {
+            id: newRef.key,
+            sellerId: user.uid,
+            title: title,
+            edition: form.elements["Edition"].value.trim(),
+            author: form.elements["Author"].value.trim(),
+            description: description,
+            price: price,
+            condition: condition,
+            category: category,
+            imageUrl: form.elements["ImageUrl"].value.trim(),
+            isbn: form.elements["ISBN"].value.trim(),
+            publisher: form.elements["Publisher"].value.trim(),
+            publicationYear: form.elements["PublicationYear"].value.trim(),
+            status: "Available",
+            createdAt: now,
+            updatedAt: now
+        });
 
-        try {
-            const newRef = push(ref(db, "books"));
-            const now = new Date().toISOString();
-
-            await set(newRef, {
-                id: newRef.key,
-                sellerId: user.uid,
-                title: title,
-                edition: form.elements["Edition"].value.trim(),
-                author: form.elements["Author"].value.trim(),
-                description: description,
-                price: price,
-                condition: condition,
-                category: category,
-                imageUrl: form.elements["ImageUrl"].value.trim(),
-                isbn: form.elements["ISBN"].value.trim(),
-                publisher: form.elements["Publisher"].value.trim(),
-                publicationYear: form.elements["PublicationYear"].value.trim(),
-                status: "Available",
-                createdAt: now,
-                updatedAt: now
-            });
-
-            sessionStorage.setItem("bookMessage", "Listing created successfully.");
-            window.location.href = "/Seller/Listings";
-        } catch (firebaseError) {
-            showError(firebaseError.message);
-        }
-    });
+        sessionStorage.setItem("bookMessage", "Listing created successfully.");
+        window.location.href = "/Seller/Listings";
+    } catch (firebaseError) {
+        showError(friendlyError(firebaseError));
+        submitButton.disabled = false;
+    }
 });

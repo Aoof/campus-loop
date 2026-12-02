@@ -32,6 +32,9 @@
             </thead>
             <tbody id="books-body"></tbody>
         </table>
+        <p id="books-empty" class="text-secondary text-center p-4 mb-0 d-none">
+            You haven't listed anything yet. Use "Add listing" to create your first one.
+        </p>
     </div>
 
     <template id="book-row-template">
@@ -39,7 +42,7 @@
             <td><img data-field="image" class="d-none rounded" style="width:70px;height:70px;object-fit:cover" /></td>
             <td data-field="title"></td>
             <td data-field="category"></td>
-            <td>$<span data-field="price"></span></td>
+            <td data-field="price"></td>
             <td data-field="condition"></td>
             <td><span data-field="status" class="badge text-bg-secondary"></span></td>
             <td>

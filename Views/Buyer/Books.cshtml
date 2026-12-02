@@ -1,0 +1,51 @@
+@{
+    ViewData["Title"] = "Browse Listings";
+}
+
+<main class="py-4 py-lg-5">
+    <a asp-controller="Buyer" asp-action="Index" class="seller-back-link">
+        <span aria-hidden="true">&larr;</span> Back to dashboard
+    </a>
+    <h1 class="h2 fw-bold mb-3">Browse listings</h1>
+
+    <div id="browse-error" class="alert alert-danger d-none" role="alert"></div>
+
+    <div class="row g-2 mb-4">
+        <div class="col-md-8">
+            <label for="browse-search" class="visually-hidden">Search listings</label>
+            <input id="browse-search" type="search" class="form-control" placeholder="Search by title, author or ISBN" autocomplete="off" />
+        </div>
+        <div class="col-md-4">
+            <label for="browse-category" class="visually-hidden">Category</label>
+            <select id="browse-category" class="form-select">
+                <option value="">All categories</option>
+                <option>Textbook</option>
+                <option>School Supplies</option>
+                <option>Other</option>
+            </select>
+        </div>
+    </div>
+
+    <p id="browse-status" class="text-secondary" role="status" aria-live="polite">Loading listings…</p>
+    <div id="browse-grid" class="row g-3"></div>
+
+    <template id="browse-card-template">
+        <div class="col-sm-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4">
+                <img data-field="image" class="card-img-top d-none rounded-top-4" style="height:200px;object-fit:cover" alt="" />
+                <div class="card-body">
+                    <h2 class="h5 fw-bold mb-1" data-field="title"></h2>
+                    <p class="text-secondary small mb-2" data-field="author"></p>
+                    <p class="fs-5 fw-semibold text-primary mb-2" data-field="price"></p>
+                    <span class="badge text-bg-light border" data-field="condition"></span>
+                    <span class="badge text-bg-light border" data-field="category"></span>
+                    <p class="small mt-3 mb-0" data-field="description"></p>
+                </div>
+            </div>
+        </div>
+    </template>
+</main>
+
+@section Scripts {
+    <script type="module" src="~/js/book-browse.js" asp-append-version="true"></script>
+}
