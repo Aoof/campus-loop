@@ -1,5 +1,7 @@
 using CampusLoop.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace CampusLoop.Controllers;
 
@@ -25,6 +27,8 @@ public class BookController : Controller
     }
 
     [HttpGet]
+    [Authorize]
+    [EnableRateLimiting("book-search")]
     public async Task<IActionResult> Search(string isbn, CancellationToken cancellationToken)
     {
         var normalizedIsbn = new string((isbn ?? "").Where(char.IsLetterOrDigit).ToArray())
