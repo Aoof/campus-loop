@@ -1,0 +1,179 @@
+import {
+    auth,
+    db,
+    onAuthStateChanged,
+    push,
+    ref,
+    set
+} from "./firebase.js";
+
+const form = document.getElementById("create-book-form");
+const error = document.getElementById("error");
+const lookup = document.getElementById("book-lookup");
+const lookupInput = document.getElementById("book-isbn-lookup");
+const lookupButton = document.getElementById("lookup-book");
+const searchStatus = document.getElementById("book-search-status");
+const searchResults = document.getElementById("book-search-results");
+
+function normalizeIsbn(value) {
+    return value.replace(/[^0-9x]/gi, "").toUpperCase();
+}
+
+function setSearchStatus(message, isError) {
+    searchStatus.textContent = message;
+    searchStatus.classList.toggle("text-danger", isError);
+    searchStatus.classList.toggle("text-secondary", !isError);
+}
+
+function fillBookFields(item, searchedIsbn) {
+    const info = item.volumeInfo || {};
+    const identifiers = info.industryIdentifiers || [];
+    const isbn = identifiers.find(function (identifier) {
+        return normalizeIsbn(identifier.identifier || "") === searchedIsbn;
+    });
+
+    form.elements["Title"].value = info.title || "";
+    form.elements["Author"].value = (info.authors || []).join(", ");
+
+    if (info.description) {
+        form.elements["Description"].value =
+            new DOMParser().parseFromString(info.description, "text/html").body.textContent.trim();
+    }
+
+    form.elements["ISBN"].value = isbn ? isbn.identifier : searchedIsbn;
+    form.elements["Publisher"].value = info.publisher || "";
+
+    const publicationYear = (info.publishedDate || "").match(/\d{4}/);
+    form.elements["PublicationYear"].value = publicationYear ? publicationYear[0] : "";
+
+    if (!form.elements["Edition"].value.trim() && info.edition) {
+        form.elements["Edition"].value = info.edition;
+    }
+
+    const coverUrl = info.imageLinks && (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail);
+    if (coverUrl) {
+        form.elements["ImageUrl"].value = coverUrl.replace(/^http:/i, "https:");
+    }
+
+    searchResults.replaceChildren();
+    searchResults.classList.add("d-none");
+    setSearchStatus("Book details filled in. Review and edit them, including the edition, before creating your listing.", false);
+}
+
+lookupButton.addEventListener("click", async function () {
+    const isbn = normalizeIsbn(lookupInput.value);
+    searchResults.replaceChildren();
+    searchResults.classList.add("d-none");
+
+    if (isbn.length !== 10 && isbn.length !== 13) {
+        setSearchStatus("Enter a valid-length ISBN-10 or ISBN-13. You can also fill in the fields manually.", true);
+        return;
+    }
+
+    lookupButton.disabled = true;
+    setSearchStatus("Searching Google Books...", false);
+
+    try {
+        const response = await fetch(`/Book/Search?isbn=${encodeURIComponent(isbn)}`);
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || `Book lookup returned HTTP ${response.status}.`);
+        }
+
+        const data = await response.json();
+        const items = data.items || [];
+        const exactMatches = items.filter(function (item) {
+            const identifiers = (item.volumeInfo && item.volumeInfo.industryIdentifiers) || [];
+            return identifiers.some(function (identifier) {
+                return normalizeIsbn(identifier.identifier || "") === isbn;
+            });
+        });
+
+        if (exactMatches.length === 0) {
+            const message = items.length
+                ? "Google Books returned possible results, but none confirmed this exact ISBN. Check the edition and enter details manually."
+                : "No exact ISBN match found. Check the ISBN or enter the book details manually.";
+            setSearchStatus(message, false);
+            return;
+        }
+
+        if (exactMatches.length === 1) {
+            fillBookFields(exactMatches[0], isbn);
+            return;
+        }
+
+        exactMatches.forEach(function (item) {
+            const info = item.volumeInfo || {};
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "list-group-item list-group-item-action";
+            button.textContent = [info.title, (info.authors || []).join(", ")].filter(Boolean).join(" — ");
+            button.addEventListener("click", function () {
+                fillBookFields(item, isbn);
+            });
+            searchResults.appendChild(button);
+        });
+        searchResults.classList.remove("d-none");
+        setSearchStatus("More than one exact ISBN match was returned. Choose the correct record or enter details manually.", false);
+    } catch (searchError) {
+        setSearchStatus(`Book lookup failed: ${searchError.message} You can still enter the details manually.`, true);
+    } finally {
+        lookupButton.disabled = false;
+    }
+});
+
+function showError(text) {
+    error.textContent = text;
+    error.classList.remove("d-none");
+}
+
+onAuthStateChanged(auth, function (user) {
+    if (!user) {
+        window.location.href = "/User/Login";
+        return;
+    }
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const title = form.elements["Title"].value.trim();
+        const description = form.elements["Description"].value.trim();
+        const price = parseFloat(form.elements["Price"].value);
+        const condition = form.elements["Condition"].value;
+        const category = form.elements["Category"].value;
+
+        if (!title || !description || Number.isNaN(price) || !condition || !category) {
+            showError("Please complete all required listing fields.");
+            return;
+        }
+
+        try {
+            const newRef = push(ref(db, "books"));
+            const now = new Date().toISOString();
+
+            await set(newRef, {
+                id: newRef.key,
+                sellerId: user.uid,
+                title: title,
+                edition: form.elements["Edition"].value.trim(),
+                author: form.elements["Author"].value.trim(),
+                description: description,
+                price: price,
+                condition: condition,
+                category: category,
+                imageUrl: form.elements["ImageUrl"].value.trim(),
+                isbn: form.elements["ISBN"].value.trim(),
+                publisher: form.elements["Publisher"].value.trim(),
+                publicationYear: form.elements["PublicationYear"].value.trim(),
+                status: "Available",
+                createdAt: now,
+                updatedAt: now
+            });
+
+            sessionStorage.setItem("bookMessage", "Listing created successfully.");
+            window.location.href = "/Seller/Listings";
+        } catch (firebaseError) {
+            showError(firebaseError.message);
+        }
+    });
+});
