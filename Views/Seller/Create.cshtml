@@ -1,0 +1,102 @@
+@model CampusLoop.Models.Book
+@{
+    ViewData["Title"] = "Create Listing";
+}
+
+<main class="py-4 py-lg-5">
+    <a asp-controller="Seller" asp-action="Index" class="seller-back-link">
+        <span aria-hidden="true">&larr;</span> Back to dashboard
+    </a>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <h1 class="h2 fw-bold mb-4">Create a listing</h1>
+                    <div id="error" class="alert alert-danger d-none"></div>
+
+                    <form id="create-book-form">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="book-isbn-lookup" class="form-label fw-semibold">Find book by ISBN</label>
+                                <div id="book-lookup" class="input-group">
+                                    <input id="book-isbn-lookup" type="search" class="form-control" placeholder="Enter ISBN-10 or ISBN-13" autocomplete="off" />
+                                    <button id="lookup-book" type="button" class="btn btn-outline-primary">Find Book</button>
+                                </div>
+                                <div id="book-search-status" class="form-text" role="status" aria-live="polite">
+                                    Book details are suggestions. Review and edit every field before creating your listing.
+                                </div>
+                                <div id="book-search-results" class="list-group mt-2 d-none" aria-label="Matching books"></div>
+                            </div>
+                            <div class="col-md-8">
+                                <label asp-for="Title" class="form-label fw-semibold"></label>
+                                <input asp-for="Title" class="form-control" />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Edition" class="form-label fw-semibold"></label>
+                                <input asp-for="Edition" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Author" class="form-label fw-semibold"></label>
+                                <input asp-for="Author" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ISBN" class="form-label fw-semibold"></label>
+                                <input asp-for="ISBN" class="form-control" />
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Description" class="form-label fw-semibold"></label>
+                                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Price" class="form-label fw-semibold"></label>
+                                <input asp-for="Price" type="number" min="0" step="0.01" class="form-control" />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Condition" class="form-label fw-semibold"></label>
+                                <select asp-for="Condition" class="form-select">
+                                    <option value="">Choose condition</option>
+                                    <option>New</option>
+                                    <option>Like New</option>
+                                    <option>Good</option>
+                                    <option>Fair</option>
+                                    <option>Poor</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Category" class="form-label fw-semibold"></label>
+                                <select asp-for="Category" class="form-select">
+                                    <option value="">Choose category</option>
+                                    <option>Textbook</option>
+                                    <option>School Supplies</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ImageUrl" class="form-label fw-semibold"></label>
+                                <input asp-for="ImageUrl" type="url" class="form-control" />
+                                <div class="form-text">The Google Books cover may be filled in as a suggestion. You can replace it with a photo URL.</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label asp-for="Publisher" class="form-label fw-semibold"></label>
+                                <input asp-for="Publisher" class="form-control" />
+                            </div>
+                            <div class="col-md-3">
+                                <label asp-for="PublicationYear" class="form-label fw-semibold"></label>
+                                <input asp-for="PublicationYear" class="form-control" />
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">Create listing</button>
+                            <a asp-controller="Seller" asp-action="Listings" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script type="module" src="~/js/book-create.js" asp-append-version="true"></script>
+}
