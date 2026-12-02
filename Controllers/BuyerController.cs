@@ -9,4 +9,10 @@ public class BuyerController : Controller
         ViewData["Title"] = "Buyer Dashboard";
         return View();
     }
+
+    public IActionResult Books()
+    {
+        ViewData["Title"] = "Browse Listings";
+        return View();
+    }
 }

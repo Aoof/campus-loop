@@ -1,17 +1,21 @@
 import { initializeApp } from
     "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-import {  getAuth,
+import {
+    getAuth,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
     sendPasswordResetEmail,
+    sendEmailVerification,
     signOut,
     onAuthStateChanged,
-    deleteUser } from
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    deleteUser
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-import { getDatabase, ref, set, get, child, push, remove, onValue } from
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {
+    getDatabase, ref, set, get, child, push, remove, onValue,
+    query, orderByChild, equalTo
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyCYDG_rALEn9-Einns7DH6tawKLMZcLghY",
@@ -29,21 +33,11 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getDatabase(app);
 
-
-window.firebaseAuth = {
-    auth,
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    sendPasswordResetEmail,
-    signOut,
-    onAuthStateChanged,
-    deleteUser
-};
-
 export {
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
     sendPasswordResetEmail,
+    sendEmailVerification,
     signOut,
     onAuthStateChanged,
     deleteUser,
@@ -53,5 +47,8 @@ export {
     child,
     push,
     remove,
-    onValue
+    onValue,
+    query,
+    orderByChild,
+    equalTo
 };

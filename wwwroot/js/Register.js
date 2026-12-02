@@ -2,9 +2,12 @@ import {
     auth,
     db,
     createUserWithEmailAndPassword,
+    sendEmailVerification,
+    deleteUser,
     ref,
     set
 } from "./firebase.js";
+import { friendlyError } from "./session.js";
 
 const form = document.getElementById("register-form");
 const error = document.getElementById("error");
@@ -51,9 +54,13 @@ form.addEventListener("submit", async function (event) {
         return;
     }
 
+    const submitButton = form.querySelector("button[type=submit]");
+    submitButton.disabled = true;
+
+    let user = null;
     try {
         const credential = await createUserWithEmailAndPassword(auth, email, password);
-        const user = credential.user;
+        user = credential.user;
 
         await set(ref(db, `users/${user.uid}`), {
             id: user.uid,
@@ -62,13 +69,28 @@ form.addEventListener("submit", async function (event) {
             role: role,
             createdAt: new Date().toISOString()
         });
+        await set(ref(db, `publicProfiles/${user.uid}`), {
+            fullName: fullName,
+            role: role
+        });
 
-        showSuccess("Account created successfully.");
+        try {
+            await sendEmailVerification(user);
+        } catch (verificationError) {
+            // Not fatal: the account works, verification can be resent later.
+        }
+
+        showSuccess("Account created. Check your email to verify your address.");
 
         window.setTimeout(function () {
             window.location.href = "/User/Login";
-        }, 700);
+        }, 1200);
     } catch (firebaseError) {
-        showError(firebaseError.message);
+        if (user) {
+            // Profile write failed: remove the half-created account so the email can be reused.
+            try { await deleteUser(user); } catch (cleanupError) { }
+        }
+        showError(friendlyError(firebaseError));
+        submitButton.disabled = false;
     }
 });

@@ -5,10 +5,18 @@
 <main class="py-4 py-lg-5">
     <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body p-4 p-md-5">
-            <p class="text-primary fw-semibold text-uppercase small mb-2">Buyer version</p>
-            <h1 class="h2 fw-bold">Buyer Dashboard</h1>
+            <p class="text-primary fw-semibold text-uppercase small mb-2">Buyer workspace</p>
+            <h1 class="h2 fw-bold">Welcome, <span id="buyer-name">Buyer</span>!</h1>
             <p class="text-secondary mb-0">Browse available listings and manage your conversations.</p>
-            <a asp-controller="Buyer" asp-action="Books" class="btn btn-primary mt-4">Browse listings</a>
+            <div id="buyer-dashboard-error" class="alert alert-danger d-none mt-3" role="alert"></div>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a asp-controller="Buyer" asp-action="Books" class="btn btn-primary">Browse listings</a>
+                <button id="buyer-logout" type="button" class="btn btn-outline-secondary">Log out</button>
+            </div>
         </div>
     </div>
 </main>
+
+@section Scripts {
+    <script type="module" src="~/js/buyer-dashboard.js" asp-append-version="true"></script>
+}

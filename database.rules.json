@@ -1,0 +1,28 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (!data.exists() || newData.child('role').val() === data.child('role').val())",
+        ".validate": "newData.hasChildren(['id','fullName','email','role']) && newData.child('id').val() === $uid && (newData.child('role').val() === 'Buyer' || newData.child('role').val() === 'Seller') && newData.child('fullName').isString() && newData.child('fullName').val().length <= 80"
+      }
+    },
+    "publicProfiles": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['fullName','role']) && newData.child('fullName').isString() && newData.child('fullName').val().length <= 80 && (newData.child('role').val() === 'Buyer' || newData.child('role').val() === 'Seller') && (!data.exists() || newData.child('role').val() === data.child('role').val())"
+      }
+    },
+    "books": {
+      ".read": "auth != null",
+      ".indexOn": ["sellerId", "status"],
+      "$bookId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('sellerId').val() === auth.uid && root.child('users').child(auth.uid).child('role').val() === 'Seller') || (data.exists() && data.child('sellerId').val() === auth.uid && (!newData.exists() || newData.child('sellerId').val() === auth.uid)))",
+        ".validate": "newData.hasChildren(['sellerId','title','description','price','condition','category','status']) && newData.child('title').isString() && newData.child('title').val().length <= 200 && newData.child('description').isString() && newData.child('description').val().length <= 5000 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('price').val() <= 10000 && newData.child('status').val().matches(/^(Available|Sold|Unavailable)$/) && (!newData.child('imageUrl').exists() || newData.child('imageUrl').val() === '' || newData.child('imageUrl').val().beginsWith('https://'))"
+      }
+    }
+  }
+}
