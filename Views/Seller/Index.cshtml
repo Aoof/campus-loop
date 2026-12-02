@@ -1,0 +1,53 @@
+@{
+    ViewData["Title"] = "Seller Dashboard";
+}
+
+<main class="seller-dashboard py-4 py-lg-5">
+    <div class="row align-items-center g-5">
+        <div class="col-lg-5">
+            <div class="d-inline-flex align-items-center gap-2 mb-4">
+                <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 fw-bold"
+                      style="width: 3rem; height: 3rem;">CL</span>
+                <span class="fs-4 fw-bold text-primary">CampusLoop</span>
+            </div>
+
+            <p class="text-uppercase text-primary fw-semibold small mb-2">Seller workspace</p>
+            <h1 class="display-4 fw-bold lh-sm mb-4">Welcome,</h1>
+            <h1 class="display-4 fw-bold lh-sm mb-4"><span id="seller-name">Seller</span>!</h1>
+            <p class="lead text-secondary mb-4">
+                Manage your listings, connect with students, and keep your campus marketplace moving.
+            </p>
+            <p class="fw-semibold mb-0">What would you like to do today?</p>
+        </div>
+
+        <div class="col-lg-7">
+            <nav class="seller-dashboard-actions" aria-label="Seller dashboard actions">
+                <a asp-controller="Seller" asp-action="Listings" class="seller-dashboard-action">
+                    <span class="seller-dashboard-action-number">01</span>
+                    <span class="seller-dashboard-action-copy"><strong>My Listings</strong><small>Manage your products</small></span>
+                    <span class="seller-dashboard-action-arrow" aria-hidden="true">→</span>
+                </a>
+                <a asp-controller="Book" asp-action="Create" class="seller-dashboard-action">
+                    <span class="seller-dashboard-action-number">02</span>
+                    <span class="seller-dashboard-action-copy"><strong>Add Product</strong><small>Create a new listing</small></span>
+                    <span class="seller-dashboard-action-arrow" aria-hidden="true">→</span>
+                </a>
+                <a asp-controller="Seller" asp-action="Inbox" class="seller-dashboard-action">
+                    <span class="seller-dashboard-action-number">03</span>
+                    <span class="seller-dashboard-action-copy"><strong>Seller Inbox</strong><small>View your conversations</small></span>
+                    <span class="seller-dashboard-action-arrow" aria-hidden="true">→</span>
+                </a>
+                <button id="seller-logout" type="button" class="seller-dashboard-action seller-dashboard-logout">
+                    <span class="seller-dashboard-action-number">04</span>
+                    <span class="seller-dashboard-action-copy"><strong>Log Out</strong><small>Securely end your session</small></span>
+                    <span class="seller-dashboard-action-arrow" aria-hidden="true">→</span>
+                </button>
+            </nav>
+            <div id="seller-dashboard-error" class="alert alert-danger d-none mt-3 mb-0" role="alert"></div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script type="module" src="~/js/seller-dashboard.js" asp-append-version="true"></script>
+}
