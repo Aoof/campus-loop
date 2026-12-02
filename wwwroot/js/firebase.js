@@ -4,12 +4,13 @@ import { initializeApp } from
 import {  getAuth,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
+    sendPasswordResetEmail,
     signOut,
     onAuthStateChanged,
     deleteUser } from
     "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-import { getDatabase } from
+import { getDatabase, ref, set, get, child, push, remove, onValue } from
     "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
@@ -33,9 +34,24 @@ window.firebaseAuth = {
     auth,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
+    sendPasswordResetEmail,
     signOut,
     onAuthStateChanged,
     deleteUser
 };
 
-export{ auth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser };
+export {
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    sendPasswordResetEmail,
+    signOut,
+    onAuthStateChanged,
+    deleteUser,
+    ref,
+    set,
+    get,
+    child,
+    push,
+    remove,
+    onValue
+};
