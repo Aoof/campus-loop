@@ -47,6 +47,7 @@ function render() {
             field("image").src = book.imageUrl;
             field("image").alt = book.title;
             field("image").classList.remove("d-none");
+            field("noimage").classList.add("d-none");
         }
         grid.appendChild(card);
     });

@@ -1,6 +1,66 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@{
+    ViewData["Title"] = "Privacy and encryption";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<main class="page-narrow py-4 py-lg-5">
+    <h1 class="mb-3">Privacy and encryption</h1>
+    <p class="lead text-secondary">What CampusLoop can see, what it can't, and what we ask you to trust.</p>
+
+    <h2 class="mt-5 mb-2">Your messages</h2>
+    <p>
+        Messages between a buyer and a seller are end-to-end encrypted in your browser before they leave it.
+        The CampusLoop server and its database only ever hold scrambled text that they have no key for.
+        Each browser you use makes its own keys. The private half never leaves that browser, and the server only gets the public half.
+    </p>
+    <p>
+        Each conversation has a safety number (open the lock at the top of a chat). Compare it with the other student when you meet.
+        If the numbers match, nobody is sitting in the middle.
+    </p>
+
+    <h2 class="mt-5 mb-3">What is and isn't protected</h2>
+    <div class="table-responsive">
+        <table class="table align-top">
+            <caption class="visually-hidden">Protected and unprotected information</caption>
+            <thead>
+                <tr><th scope="col">Protected</th><th scope="col">Not protected</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>What your messages say, from our server, our database backups, our hosting provider and anyone with access to them.</td>
+                    <td>Who talks to whom, about which listing, when, how long each message is, and when it was read. Typing signals are not stored.</td>
+                </tr>
+                <tr>
+                    <td>Tampering. Every message is signed, so a changed or forged message shows as "couldn't be verified" instead of as text.</td>
+                    <td>
+                        The page's own code. Web encryption trusts the server to deliver honest code. A compromised server or a script injected
+                        into the page could read your chats. We limit scripts to our own files and pin the Firebase library to a reviewed version to make that harder.
+                    </td>
+                </tr>
+                <tr>
+                    <td>Messages you already sent, if your device is stolen later: each message uses a one-time key.</td>
+                    <td>
+                        Past messages if someone steals a browser's long-term key. Messages don't yet rotate keys after every reply.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="mt-5 mb-2">Devices and signing out</h2>
+    <p>
+        A new browser can't read messages from before it was set up. The chat says so instead of showing broken messages.
+        When you log out, we ask whether to remove this browser's chat keys. Say yes on a shared or lab computer.
+    </p>
+
+    <h2 class="mt-5 mb-2">Reporting a conversation</h2>
+    <p>
+        Because we can't read chats, a report works differently: you choose to send the last 20 messages along with their one-time keys.
+        We can open exactly those messages, and the signatures show who wrote them. Nothing else in your chats is shared.
+    </p>
+
+    <h2 class="mt-5 mb-2">Other data</h2>
+    <p>
+        Your name, email address, role and listings are stored with Google Firebase, which runs sign-in and the listing database.
+        Listing photos are links you provide; we don't host them. Book details come from the Google Books API when you look up an ISBN.
+    </p>
+</main>

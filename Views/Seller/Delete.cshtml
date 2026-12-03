@@ -4,17 +4,15 @@
 }
 
 <main class="py-4 py-lg-5">
-    <a asp-controller="Seller" asp-action="Index" class="seller-back-link">
-        <span aria-hidden="true">&larr;</span> Back to dashboard
-    </a>
+    <a asp-controller="Seller" asp-action="Index" class="crumb">Dashboard</a>
     <div class="row justify-content-center">
         <div class="col-md-7">
-            <div class="card border-0 shadow-sm rounded-4">
+            <div class="card">
                 <div class="card-body p-4 p-md-5">
-                    <h1 class="h2 fw-bold mb-3">Delete listing</h1>
+                    <h1 class="h2 mb-3">Delete listing</h1>
                     <div id="error" class="alert alert-danger d-none"></div>
                     <p>Are you sure you want to delete <strong id="book-title">this listing</strong>?</p>
-                    <img id="book-image" class="d-none rounded mb-3" style="max-width:180px" />
+                    <img id="book-image" class="delete-image d-none mb-3" />
                     <form id="delete-book-form" data-id="@Model.Id">
                         <button type="submit" class="btn btn-danger">Delete</button>
                         <a asp-controller="Seller" asp-action="Listings" class="btn btn-outline-secondary">Cancel</a>

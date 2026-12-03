@@ -3,10 +3,8 @@
 }
 
 <main class="py-4 py-lg-5">
-    <a asp-controller="Buyer" asp-action="Index" class="seller-back-link">
-        <span aria-hidden="true">&larr;</span> Back to dashboard
-    </a>
-    <h1 class="h2 fw-bold mb-3">Browse listings</h1>
+    <a asp-controller="Buyer" asp-action="Index" class="crumb">Dashboard</a>
+    <h1 class="h2 mb-3">Browse listings</h1>
 
     <div id="browse-error" class="alert alert-danger d-none" role="alert"></div>
 
@@ -31,20 +29,25 @@
 
     <template id="browse-card-template">
         <div class="col-sm-6 col-lg-4">
-            <div class="card h-100 border-0 shadow-sm rounded-4">
-                <img data-field="image" class="card-img-top d-none rounded-top-4" style="height:200px;object-fit:cover" alt="" />
+            <article class="card book-card h-100">
+                <div class="book-card-media">
+                    <img data-field="image" class="book-card-image card-img-top d-none" alt="" loading="lazy" referrerpolicy="no-referrer" />
+                    <span data-field="noimage" class="book-card-noimage" aria-hidden="true"></span>
+                    <span class="price-sticker" data-field="price"></span>
+                </div>
                 <div class="card-body">
-                    <h2 class="h5 fw-bold mb-1" data-field="title"></h2>
-                    <p class="text-secondary small mb-2" data-field="author"></p>
-                    <p class="fs-5 fw-semibold text-primary mb-2" data-field="price"></p>
-                    <span class="badge text-bg-light border" data-field="condition"></span>
-                    <span class="badge text-bg-light border" data-field="category"></span>
-                    <p class="small mt-3 mb-0" data-field="description"></p>
+                    <h2 class="h5 mb-1" data-field="title"></h2>
+                    <p class="text-secondary mb-2" data-field="author"></p>
+                    <p class="mb-2">
+                        <span class="badge text-bg-secondary" data-field="condition"></span>
+                        <span class="badge text-bg-secondary" data-field="category"></span>
+                    </p>
+                    <p class="small mb-0" data-field="description"></p>
                 </div>
                 <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
-                    <a data-field="message" class="btn btn-primary btn-sm w-100" href="#">Message seller</a>
+                    <a data-field="message" class="btn btn-primary w-100" href="#">Message seller</a>
                 </div>
-            </div>
+            </article>
         </div>
     </template>
 </main>
