@@ -16,9 +16,6 @@ public class SellerController : Controller
         return View();
     }
 
-    public IActionResult Inbox()
-    {
-        ViewData["Title"] = "Seller Inbox";
-        return View();
-    }
+    // Old bookmarks: the inbox is now the shared Messages page.
+    public IActionResult Inbox() => RedirectToAction("Index", "Messages");
 }

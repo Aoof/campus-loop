@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CampusLoop.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <header>
@@ -28,6 +29,12 @@
                         </li>
                     </ul>
                     <ul class="navbar-nav">
+                        <li class="nav-item d-none" data-nav-member>
+                            <a id="nav-messages" class="nav-link text-dark" href="/Messages">
+                                Messages
+                                <span id="nav-unread" class="badge rounded-pill text-bg-primary d-none"></span>
+                            </a>
+                        </li>
                         <li class="nav-item d-none" data-nav-member>
                             <a id="nav-dashboard" class="nav-link text-dark" href="/Buyer/Index">Dashboard</a>
                         </li>

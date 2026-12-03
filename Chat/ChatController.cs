@@ -157,8 +157,11 @@ public class ChatController : ControllerBase
                 .Select(r => r.LastReadSeq).FirstOrDefaultAsync(ct);
             var unread = await _db.Messages.CountAsync(
                 m => m.ConversationId == c.Id && m.SenderUid != uid && m.Seq > lastRead, ct);
-            var otherReadSeq = await _db.ReadStates.Where(r => r.ConversationId == c.Id && r.Uid == c.OtherParticipant(uid))
+            var other = c.OtherParticipant(uid);
+            var otherReadSeq = await _db.ReadStates.Where(r => r.ConversationId == c.Id && r.Uid == other)
                 .Select(r => r.LastReadSeq).FirstOrDefaultAsync(ct);
+            var blockedByMe = await _db.Blocks.AnyAsync(b => b.BlockerUid == uid && b.BlockedUid == other, ct);
+            var blocked = blockedByMe || await _db.Blocks.AnyAsync(b => b.BlockerUid == other && b.BlockedUid == uid, ct);
 
             result.Add(new
             {
@@ -167,11 +170,14 @@ public class ChatController : ControllerBase
                 bookTitle = c.BookTitle,
                 bookImageUrl = c.BookImageUrl,
                 bookPrice = c.BookPrice,
-                otherUid = c.OtherParticipant(uid),
+                otherUid = other,
                 myRole = c.SellerUid == uid ? "Seller" : "Buyer",
                 lastMessageAt = c.LastMessageAt,
                 unread,
+                lastReadSeq = lastRead,
                 otherReadSeq,
+                blocked,
+                blockedByMe,
                 lastMessage = last is null ? null : new { seq = last.Seq, senderUid = last.SenderUid, envelope = last.Envelope, createdAt = last.CreatedAt }
             });
         }

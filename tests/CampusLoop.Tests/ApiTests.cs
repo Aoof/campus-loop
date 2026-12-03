@@ -293,6 +293,25 @@ public class ApiTests : IClassFixture<ChatFactory>
     }
 
     [Fact]
+    public async Task Conversation_list_says_who_blocked_whom()
+    {
+        var s = await Scenario.CreateAsync(_factory);
+        var before = (await s.Buyer.GetFromJsonAsync<JsonElement>("/api/chat/conversations"))[0];
+        Assert.False(before.GetProperty("blocked").GetBoolean());
+        Assert.False(before.GetProperty("blockedByMe").GetBoolean());
+        Assert.Equal(0, before.GetProperty("lastReadSeq").GetInt64());
+
+        await s.Seller.PostAsJsonAsync("/api/chat/blocks", new { uid = s.BuyerUid });
+
+        var seller = (await s.Seller.GetFromJsonAsync<JsonElement>("/api/chat/conversations"))[0];
+        Assert.True(seller.GetProperty("blocked").GetBoolean());
+        Assert.True(seller.GetProperty("blockedByMe").GetBoolean());
+        var buyer = (await s.Buyer.GetFromJsonAsync<JsonElement>("/api/chat/conversations"))[0];
+        Assert.True(buyer.GetProperty("blocked").GetBoolean());
+        Assert.False(buyer.GetProperty("blockedByMe").GetBoolean());
+    }
+
+    [Fact]
     public async Task Reports_are_stored_for_participants_only()
     {
         var s = await Scenario.CreateAsync(_factory);

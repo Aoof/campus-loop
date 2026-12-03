@@ -333,3 +333,18 @@ test("changed outranks added and removed (a swapped key must block sending)", as
     const result = diffDevices(pinned, [{ ...bob, sigPub: other.sigPub }, other]);
     assert.equal(result.status, "changed");
 });
+
+test("decrypt hands back the per-message key, which opens that message and nothing else", async () => {
+    const w = await world();
+    const first = await send(w.alicePhone, [w.alicePhone, w.bob], { kind: "text", text: "evidence" });
+    const second = await send(w.alicePhone, [w.alicePhone, w.bob], { kind: "text", text: "other" });
+    const { messageKey } = await open(first, w.bob, resolverFor(w.alicePhone));
+
+    const key = await crypto.subtle.importKey("raw", fromBase64(messageKey), "AES-GCM", false, ["decrypt"]);
+    const openWith = envelope => crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: fromBase64(envelope.iv), additionalData: new TextEncoder().encode(canonical(envelope.header)) },
+        key, fromBase64(envelope.ct));
+
+    assert.deepEqual(JSON.parse(new TextDecoder().decode(await openWith(first))), { kind: "text", text: "evidence" });
+    await assert.rejects(openWith(second));
+});
