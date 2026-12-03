@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using CampusLoop;
 using CampusLoop.Chat;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -102,6 +103,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseSecurityHeaders();
 app.UseRouting();
 
 app.UseAuthentication();

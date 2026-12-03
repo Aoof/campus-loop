@@ -2,20 +2,33 @@
     ViewData["Title"] = "Buyer Dashboard";
 }
 
-<main class="py-4 py-lg-5">
-    <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4 p-md-5">
-            <p class="text-primary fw-semibold text-uppercase small mb-2">Buyer workspace</p>
-            <h1 class="h2 fw-bold">Welcome, <span id="buyer-name">Buyer</span>!</h1>
-            <p class="text-secondary mb-0">Browse available listings and manage your conversations.</p>
-            <div id="buyer-dashboard-error" class="alert alert-danger d-none mt-3" role="alert"></div>
-            <div class="d-flex flex-wrap gap-2 mt-4">
-                <a asp-controller="Buyer" asp-action="Books" class="btn btn-primary">Browse listings</a>
-                <a asp-controller="Messages" asp-action="Index" class="btn btn-outline-primary">Messages</a>
-                <button id="buyer-logout" type="button" class="btn btn-outline-secondary">Log out</button>
-            </div>
-        </div>
-    </div>
+<main class="page-narrow py-4 py-lg-5">
+    <h1 class="mb-2">Hi, <span id="buyer-name">Buyer</span></h1>
+    <p class="text-secondary mb-4">Find a book on your campus and message the seller.</p>
+
+    <nav aria-label="Buyer dashboard">
+        <ul class="ledger">
+            <li>
+                <a asp-controller="Buyer" asp-action="Books" class="ledger-row">
+                    <strong>Browse listings</strong>
+                    <span>Everything currently available at your school.</span>
+                </a>
+            </li>
+            <li>
+                <a asp-controller="Messages" asp-action="Index" class="ledger-row">
+                    <strong>Messages</strong>
+                    <span>Your conversations with sellers.</span>
+                </a>
+            </li>
+            <li>
+                <button id="buyer-logout" type="button" class="ledger-row">
+                    <strong>Log out</strong>
+                    <span>End your session on this browser.</span>
+                </button>
+            </li>
+        </ul>
+    </nav>
+    <div id="buyer-dashboard-error" class="alert alert-danger d-none mt-3" role="alert"></div>
 </main>
 
 @section Scripts {

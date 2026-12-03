@@ -7,7 +7,7 @@
 }
 
 <div class="chat-page">
-    <div id="chat-gate" class="chat-gate card border-0 shadow-sm rounded-4" role="status" aria-live="polite">
+    <div id="chat-gate" class="chat-gate card" role="status" aria-live="polite">
         <div class="card-body p-4 p-md-5">
             <h1 id="chat-gate-title" class="h4 fw-bold">Messages</h1>
             <p id="chat-gate-text" class="text-secondary mb-0">Setting up secure messaging…</p>
@@ -15,7 +15,7 @@
         </div>
     </div>
 
-    <div id="chat-shell" class="chat-shell card border-0 shadow-sm rounded-4 d-none" data-view="list">
+    <div id="chat-shell" class="chat-shell card d-none" data-view="list">
         <aside class="chat-sidebar" aria-labelledby="chat-heading">
             <div class="chat-sidebar-header">
                 <h1 id="chat-heading" class="h5 fw-bold mb-2">Messages</h1>
@@ -70,9 +70,8 @@
                     <div id="chat-listing-placeholder" class="chat-listing-image chat-listing-image-empty" aria-hidden="true"></div>
                     <div class="chat-listing-text">
                         <p id="chat-listing-title" class="fw-semibold mb-0 text-truncate"></p>
-                        <p class="small text-secondary mb-0">
-                            <span id="chat-listing-price"></span>
-                            <span aria-hidden="true">·</span>
+                        <p class="chat-listing-meta mb-0">
+                            <span id="chat-listing-price" class="price-sticker"></span>
                             <span id="chat-listing-status" class="chat-status"></span>
                         </p>
                     </div>
@@ -100,6 +99,10 @@
                     <div id="chat-trust" class="chat-trust d-none" role="alert">
                         <span id="chat-trust-text"></span>
                         <button id="chat-trust-review" type="button" class="btn btn-sm btn-warning">Review</button>
+                    </div>
+                    <div class="chat-actions">
+                        <button id="chat-offer" type="button" class="btn btn-sm btn-outline-secondary" disabled>Make an offer</button>
+                        <button id="chat-meetup" type="button" class="btn btn-sm btn-outline-secondary" disabled>Suggest a meetup</button>
                     </div>
                     <div id="chat-quick" class="chat-quick" aria-label="Suggested messages"></div>
                     <form id="chat-form" class="chat-form" autocomplete="off">
@@ -132,6 +135,7 @@
                 <span class="chat-conversation-book">
                     <img class="chat-conversation-thumb d-none" data-field="thumb" alt="" loading="lazy" referrerpolicy="no-referrer" />
                     <span class="text-truncate" data-field="book"></span>
+                    <span class="chat-conversation-price" data-field="bookPrice"></span>
                 </span>
                 <span class="chat-conversation-preview" data-field="preview"></span>
             </span>
@@ -143,7 +147,7 @@
 
 <div class="modal fade" id="chat-safety-modal" tabindex="-1" aria-labelledby="chat-safety-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4">
+        <div class="modal-content">
             <div class="modal-header border-0 pb-0">
                 <h2 class="modal-title h5 fw-bold" id="chat-safety-title">Encryption</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -165,7 +169,7 @@
 
 <div class="modal fade" id="chat-report-modal" tabindex="-1" aria-labelledby="chat-report-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form class="modal-content rounded-4" id="chat-report-form">
+        <form class="modal-content" id="chat-report-form">
             <div class="modal-header border-0 pb-0">
                 <h2 class="modal-title h5 fw-bold" id="chat-report-title">Report conversation</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -199,9 +203,39 @@
     </div>
 </div>
 
+<div class="modal fade" id="chat-card-modal" tabindex="-1" aria-labelledby="chat-card-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="chat-card-form" novalidate>
+            <div class="modal-header border-0 pb-0">
+                <h2 class="modal-title h5 fw-bold" id="chat-card-title">Make an offer</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="chat-card-offer">
+                    <label for="chat-card-amount" class="form-label">Your offer (US dollars)</label>
+                    <input id="chat-card-amount" class="form-control" inputmode="decimal" autocomplete="off" placeholder="20.00" />
+                </div>
+                <div id="chat-card-meetup" class="d-none">
+                    <label for="chat-card-place" class="form-label">Where on campus</label>
+                    <input id="chat-card-place" class="form-control mb-3" maxlength="80" autocomplete="off" placeholder="Library front steps" />
+                    <label for="chat-card-when" class="form-label">Day and time</label>
+                    <input id="chat-card-when" class="form-control" type="datetime-local" />
+                </div>
+                <label for="chat-card-note" class="form-label mt-3">Note <span class="text-secondary">(optional)</span></label>
+                <input id="chat-card-note" class="form-control" maxlength="200" autocomplete="off" />
+                <p id="chat-card-error" class="text-danger small mt-3 mb-0 d-none" role="alert"></p>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="chat-card-submit">Send</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="modal fade" id="chat-block-modal" tabindex="-1" aria-labelledby="chat-block-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4">
+        <div class="modal-content">
             <div class="modal-header border-0 pb-0">
                 <h2 class="modal-title h5 fw-bold" id="chat-block-title">Block?</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

@@ -2,49 +2,39 @@
     ViewData["Title"] = "Seller Dashboard";
 }
 
-<main class="seller-dashboard py-4 py-lg-5">
-    <div class="row align-items-center g-5">
-        <div class="col-lg-5">
-            <div class="d-inline-flex align-items-center gap-2 mb-4">
-                <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 fw-bold"
-                      style="width: 3rem; height: 3rem;">CL</span>
-                <span class="fs-4 fw-bold text-primary">CampusLoop</span>
-            </div>
+<main class="seller-dashboard page-narrow py-4 py-lg-5">
+    <h1 class="mb-2">Hi, <span id="seller-name">Seller</span></h1>
+    <p class="text-secondary mb-4">Keep your listings current and answer the buyers who write to you.</p>
 
-            <p class="text-uppercase text-primary fw-semibold small mb-2">Seller workspace</p>
-            <h1 class="display-4 fw-bold lh-sm mb-4">Welcome,<br /><span id="seller-name">Seller</span>!</h1>
-            <p class="lead text-secondary mb-4">
-                Manage your listings, connect with students, and keep your campus marketplace moving.
-            </p>
-            <p class="fw-semibold mb-0">What would you like to do today?</p>
-        </div>
-
-        <div class="col-lg-7">
-            <nav class="seller-dashboard-actions" aria-label="Seller dashboard actions">
-                <a asp-controller="Seller" asp-action="Listings" class="seller-dashboard-action">
-                    <span class="seller-dashboard-action-number">01</span>
-                    <span class="seller-dashboard-action-copy"><strong>My Listings</strong><small>Manage your products</small></span>
-                    <span class="seller-dashboard-action-arrow" aria-hidden="true">→</span>
+    <nav aria-label="Seller dashboard">
+        <ul class="ledger">
+            <li>
+                <a asp-controller="Seller" asp-action="Listings" class="ledger-row">
+                    <strong>My listings</strong>
+                    <span>Edit, mark sold or remove what you have listed.</span>
                 </a>
-                <a asp-controller="Book" asp-action="Create" class="seller-dashboard-action">
-                    <span class="seller-dashboard-action-number">02</span>
-                    <span class="seller-dashboard-action-copy"><strong>Add Product</strong><small>Create a new listing</small></span>
-                    <span class="seller-dashboard-action-arrow" aria-hidden="true">→</span>
+            </li>
+            <li>
+                <a asp-controller="Book" asp-action="Create" class="ledger-row">
+                    <strong>Add a listing</strong>
+                    <span>Look a book up by ISBN and set a price.</span>
                 </a>
-                <a asp-controller="Messages" asp-action="Index" class="seller-dashboard-action">
-                    <span class="seller-dashboard-action-number">03</span>
-                    <span class="seller-dashboard-action-copy"><strong>Messages</strong><small>Talk to buyers about your listings</small></span>
-                    <span class="seller-dashboard-action-arrow" aria-hidden="true">→</span>
+            </li>
+            <li>
+                <a asp-controller="Messages" asp-action="Index" class="ledger-row">
+                    <strong>Messages</strong>
+                    <span>Buyers asking about your listings.</span>
                 </a>
-                <button id="seller-logout" type="button" class="seller-dashboard-action seller-dashboard-logout">
-                    <span class="seller-dashboard-action-number">04</span>
-                    <span class="seller-dashboard-action-copy"><strong>Log Out</strong><small>Securely end your session</small></span>
-                    <span class="seller-dashboard-action-arrow" aria-hidden="true">→</span>
+            </li>
+            <li>
+                <button id="seller-logout" type="button" class="ledger-row">
+                    <strong>Log out</strong>
+                    <span>End your session on this browser.</span>
                 </button>
-            </nav>
-            <div id="seller-dashboard-error" class="alert alert-danger d-none mt-3 mb-0" role="alert"></div>
-        </div>
-    </div>
+            </li>
+        </ul>
+    </nav>
+    <div id="seller-dashboard-error" class="alert alert-danger d-none mt-3 mb-0" role="alert"></div>
 </main>
 
 @section Scripts {

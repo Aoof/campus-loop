@@ -55,11 +55,13 @@ export class Outbox {
         this.timer = null;
     }
 
-    add(conversationId, text, clientMessageId) {
+    // `payload` is set for offers and meetups; `text` is then their plain-text form.
+    add(conversationId, text, clientMessageId, payload = null) {
         const item = {
             clientMessageId,
             conversationId,
             text,
+            payload,
             status: "pending",
             error: null,
             queuedAt: new Date()

@@ -10,6 +10,7 @@ import { ChatClient } from "./client.js";
 import { Outbox, createConnection, sendError } from "./connection.js";
 import { MAX_PLAINTEXT_CHARS } from "./crypto.js";
 import * as fmt from "./format.js";
+import { buildMeetup, buildOffer, cardFor, payloadText } from "./payload.js";
 
 const PAGE_SIZE = 50;
 const NEAR_BOTTOM_PX = 120;
@@ -45,6 +46,11 @@ const el = {
     reportModal: $("chat-report-modal"), reportForm: $("chat-report-form"), reportError: $("chat-report-error"),
     reportReason: $("chat-report-reason"), reportDetails: $("chat-report-details"), reportAttach: $("chat-report-attach"),
     reportSubmit: $("chat-report-submit"),
+    offerButton: $("chat-offer"), meetupButton: $("chat-meetup"),
+    cardModal: $("chat-card-modal"), cardForm: $("chat-card-form"), cardTitle: $("chat-card-title"),
+    cardOffer: $("chat-card-offer"), cardMeetup: $("chat-card-meetup"), cardAmount: $("chat-card-amount"),
+    cardPlace: $("chat-card-place"), cardWhen: $("chat-card-when"), cardNote: $("chat-card-note"),
+    cardError: $("chat-card-error"),
     blockModal: $("chat-block-modal"), blockText: $("chat-block-text"), blockError: $("chat-block-error"),
     blockConfirm: $("chat-block-confirm")
 };
@@ -165,15 +171,8 @@ function firstNameOf(conversation) {
     return fmt.firstName(conversation && conversation.name);
 }
 
-function hueFor(uid) {
-    let hash = 0;
-    for (const char of String(uid)) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-    return hash % 360;
-}
-
 function setAvatar(node, conversation) {
     node.textContent = fmt.initials(conversation.name);
-    node.style.setProperty("--avatar-hue", String(hueFor(conversation.otherUid)));
 }
 
 function isSafeImage(url) {
@@ -283,7 +282,8 @@ function renderConversationItem(conversation, now) {
     field("name").textContent = conversation.name ? fmt.shortName(conversation.name) : "…";
     field("time").textContent = fmt.relativeTime(conversation.lastAt, now);
     field("time").dateTime = conversation.lastAt.toISOString();
-    field("book").textContent = `${conversation.bookTitle} · ${formatPrice(conversation.bookPrice)}`;
+    field("book").textContent = conversation.bookTitle;
+    field("bookPrice").textContent = formatPrice(conversation.bookPrice);
     if (isSafeImage(conversation.bookImageUrl)) {
         field("thumb").src = conversation.bookImageUrl;
         field("thumb").classList.remove("d-none");
@@ -490,7 +490,7 @@ async function renderLock() {
         const { verified } = await state.client.safety(conversation);
         if (active() !== conversation) return;
         el.lock.classList.toggle("is-verified", verified);
-        el.lockText.textContent = verified ? "Encrypted · Verified" : "End-to-end encrypted";
+        el.lockText.textContent = verified ? "Encrypted, verified" : "End-to-end encrypted";
     } catch (error) { /* keep the plain label */ }
 }
 
@@ -515,7 +515,6 @@ function renderListing(conversation, live) {
     el.listingPrice.textContent = formatPrice(price);
     el.listingStatus.textContent = status;
     el.listingStatus.dataset.status = status;
-    el.listingStatus.previousElementSibling.classList.toggle("d-none", !status);
 
     const showImage = isSafeImage(image);
     el.listingImage.classList.toggle("d-none", !showImage);
@@ -561,7 +560,8 @@ function buildRows(conversation) {
         at: m.at,
         seq: m.seq,
         status: m.result ? m.result.status : "loading",
-        text: m.result ? m.result.text : null
+        text: m.result ? m.result.text : null,
+        payload: m.result ? m.result.payload : null
     }));
     const sentKeys = new Set(sent.map(m => m.key));
     const pending = state.outbox.pendingFor(conversation.id)
@@ -573,6 +573,7 @@ function buildRows(conversation) {
             seq: null,
             status: "ok",
             text: item.text,
+            payload: item.payload,
             outbox: item
         }))
         .filter(m => !sentKeys.has(m.key));
@@ -610,6 +611,7 @@ function buildRows(conversation) {
             mine: m.mine,
             status: m.status,
             text: m.status === "ok" ? m.text : m.status === "loading" ? "…" : "This message couldn't be verified.",
+            card: m.status === "ok" && m.payload ? cardFor(m.payload) : null,
             label: `${m.mine ? "You" : other}, ${time}: `,
             className: [mark.groupStart ? "is-first" : "", mark.groupEnd ? "is-last" : ""].join(" ")
         });
@@ -622,11 +624,11 @@ function buildRows(conversation) {
                 mine: true,
                 failed,
                 id: m.outbox.clientMessageId,
-                text: failed ? `Not sent · ${m.outbox.error || "Something went wrong."}` : "Sending…"
+                text: failed ? `Not sent: ${m.outbox.error || "Something went wrong."}` : "Sending…"
             });
         } else if (mark.groupEnd || i === lastOwnSent) {
             let text = time;
-            if (i === lastOwnSent) text += Number(conversation.otherReadSeq) >= m.seq ? " · Read" : " · Sent";
+            if (i === lastOwnSent) text += Number(conversation.otherReadSeq) >= m.seq ? ", read" : ", sent";
             rows.push({ key: `meta:${m.key}`, type: "meta", mine: m.mine, text });
         }
     });
@@ -669,7 +671,13 @@ function createRow(row) {
         const label = document.createElement("span");
         label.className = "visually-hidden";
         label.textContent = row.label;
-        bubble.append(label, document.createTextNode(row.text));
+        bubble.append(label);
+        if (row.card) {
+            bubble.classList.add("is-card", `is-${row.card.kind}`);
+            bubble.append(buildCard(row.card));
+        } else {
+            bubble.append(document.createTextNode(row.text));
+        }
         node.appendChild(bubble);
     } else if (row.type === "meta") {
         const text = document.createElement("span");
@@ -688,6 +696,20 @@ function createRow(row) {
         }
     }
     return node;
+}
+
+function buildCard(card) {
+    const wrap = document.createElement("div");
+    wrap.className = "chat-card";
+    const parts = [["chat-card-title", card.title], ["chat-card-main", card.main], ["chat-card-detail", card.detail], ["chat-card-note", card.note]];
+    for (const [className, text] of parts) {
+        if (!text) continue;
+        const line = document.createElement("div");
+        line.className = className;
+        line.textContent = text;
+        wrap.appendChild(line);
+    }
+    return wrap;
 }
 
 function baseClass(row) {
@@ -824,6 +846,8 @@ function updateComposer() {
     }
 
     el.input.disabled = disabled;
+    el.offerButton.disabled = disabled;
+    el.meetupButton.disabled = disabled;
     el.send.disabled = disabled || !el.input.value.trim();
     el.note.textContent = note;
 
@@ -908,13 +932,17 @@ function sendCurrent() {
     updateCounter();
     el.send.disabled = true;
 
+    queueMessage(conversation, text, null);
+    el.input.focus();
+}
+
+function queueMessage(conversation, text, payload) {
     conversation.preview = { mine: true, text };
     conversation.lastAt = new Date();
-    state.outbox.add(conversation.id, text, fmt.newClientMessageId());
+    state.outbox.add(conversation.id, text, fmt.newClientMessageId(), payload);
     scrollToBottom(true);
     renderList();
     renderQuick();
-    el.input.focus();
 }
 
 // ---- sending (called by the outbox, possibly again after a reconnect) ----------------------
@@ -929,7 +957,7 @@ async function sendItem(item) {
     if (blocker === "no-devices") throw sendError("fatal", "They haven't set up messaging yet.");
 
     for (let attempt = 0; ; attempt++) {
-        const envelope = await state.client.encrypt(conversation, item.clientMessageId, item.text);
+        const envelope = await state.client.encrypt(conversation, item.clientMessageId, item.payload || item.text);
         try {
             return await state.connection.invoke(
                 "SendMessage", conversation.id, item.clientMessageId, state.client.device.deviceId, envelope);
@@ -950,7 +978,7 @@ function onOutboxChange(item) {
     const thread = state.thread && state.thread.id === item.conversationId ? state.thread : null;
 
     if (item.status === "sent" && item.seq) {
-        state.client.remember(item.conversationId, item.seq, item.text);
+        state.client.remember(item.conversationId, item.seq, item.text, item.payload);
         if (thread && !thread.messages.has(item.seq)) {
             thread.messages.set(item.seq, {
                 seq: item.seq,
@@ -1171,6 +1199,43 @@ function buildEvidence() {
     }
     return items.length ? evidence : "";
 }
+
+// ---- offers and meetups ----------------------------------------------------------------------
+
+let cardKind = "offer";
+
+function openCardModal(kind) {
+    const conversation = active();
+    if (!conversation || el.input.disabled) return;
+    cardKind = kind;
+    el.cardForm.reset();
+    el.cardError.classList.add("d-none");
+    el.cardTitle.textContent = kind === "offer" ? "Make an offer" : "Suggest a meetup";
+    el.cardOffer.classList.toggle("d-none", kind !== "offer");
+    el.cardMeetup.classList.toggle("d-none", kind !== "meetup");
+    modal(el.cardModal).show();
+}
+
+el.offerButton.addEventListener("click", () => openCardModal("offer"));
+el.meetupButton.addEventListener("click", () => openCardModal("meetup"));
+el.cardModal.addEventListener("shown.bs.modal", function () {
+    (cardKind === "offer" ? el.cardAmount : el.cardPlace).focus();
+});
+el.cardForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const conversation = active();
+    if (!conversation) return;
+    const built = cardKind === "offer"
+        ? buildOffer(el.cardAmount.value, el.cardNote.value)
+        : buildMeetup(el.cardPlace.value, el.cardWhen.value, el.cardNote.value);
+    if (!built.ok) {
+        el.cardError.textContent = built.error;
+        el.cardError.classList.remove("d-none");
+        return;
+    }
+    modal(el.cardModal).hide();
+    queueMessage(conversation, payloadText(built.payload), built.payload);
+});
 
 el.reportForm.addEventListener("submit", async function (event) {
     event.preventDefault();

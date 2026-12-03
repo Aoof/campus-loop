@@ -2,6 +2,7 @@
 // The UI only sees plaintext results and trust state; it never handles keys itself.
 import { CryptoError, decryptMessage, encryptMessage, safetyNumber } from "./crypto.js";
 import { getConversationDevices } from "./api.js";
+import { normalizePayload, payloadText } from "./payload.js";
 import { checkContact, getPinnedSigKey, isVerified, markVerified, pinContact } from "./keystore.js";
 
 const REFRESH_AFTER_UNKNOWN_MS = 10000;
@@ -96,10 +97,11 @@ export class ChatClient {
         return null;
     }
 
-    async encrypt(conversation, clientMessageId, text) {
+    /** `content` is a string (plain text) or a payload object from payload.js (offer, meetup). */
+    async encrypt(conversation, clientMessageId, content) {
         const info = this.trust.get(conversation.id) || await this.refreshDevices(conversation);
         const envelope = await encryptMessage({
-            plaintext: { kind: "text", text },
+            plaintext: typeof content === "string" ? { kind: "text", text: content } : content,
             conversationId: conversation.id,
             clientMessageId,
             senderUid: this.uid,
@@ -111,8 +113,8 @@ export class ChatClient {
     }
 
     // Our own sends are known in plain text already; skip decrypting the echo.
-    remember(conversationId, seq, text) {
-        this.plaintexts.set(`${conversationId}:${seq}`, { ok: true, text, messageKey: null, status: "ok" });
+    remember(conversationId, seq, text, payload = null) {
+        this.plaintexts.set(`${conversationId}:${seq}`, { ok: true, text, payload, messageKey: null, status: "ok" });
     }
 
     cached(conversationId, seq) {
@@ -166,10 +168,9 @@ export class ChatClient {
             },
             expect: { conversationId: conversation.id, senderUid: message.senderUid }
         });
-        const text = plaintext && plaintext.kind === "text" && typeof plaintext.text === "string"
-            ? plaintext.text
-            : "This message type isn't supported yet. Reload the page to update.";
-        return { ok: true, status: "ok", text, messageKey };
+        const payload = normalizePayload(plaintext);
+        const text = payload ? payloadText(payload) : "This message type isn't supported yet. Reload the page to update.";
+        return { ok: true, status: "ok", text, payload: payload && payload.kind !== "text" ? payload : null, messageKey };
     }
 }
 

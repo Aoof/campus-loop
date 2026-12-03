@@ -1,52 +1,31 @@
-﻿@{
-    ViewData["Title"] = "Student Marketplace";
+@{
+    ViewData["Title"] = "Used textbooks from students on your campus";
 }
 
 <main class="py-4 py-lg-5">
-    <div class="row align-items-center g-5">
+    <div class="row align-items-end g-5">
         <div class="col-lg-7">
-            <div class="d-inline-flex align-items-center gap-2 mb-4">
-                <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 fw-bold"
-                      style="width: 3rem; height: 3rem;">CL</span>
-                <span class="fs-4 fw-bold text-primary">CampusLoop</span>
-            </div>
-
-            <p class="text-uppercase text-primary fw-semibold small mb-2">Your campus marketplace</p>
-            <h1 class="display-3 fw-bold lh-1 mb-4">Buy and sell smarter at school.</h1>
-            <p class="lead text-secondary mb-4">
-                Find affordable textbooks from students on your campus,
-                or pass along the items you no longer need.
+            <h1 class="home-title mb-4">Textbooks from students who just finished the course.</h1>
+            <p class="home-lede mb-4">
+                Browse what is listed at your school, message the seller, and meet on campus to swap.
+                Your messages are end-to-end encrypted, so only the two of you can read them.
             </p>
-
-            <div class="d-flex flex-wrap gap-3">
-                <a asp-controller="User" asp-action="Register" class="btn btn-primary btn-lg px-4">
-                    Create an account
-                </a>
-                <a asp-controller="User" asp-action="Login" class="btn btn-outline-primary btn-lg px-4">
-                    Log in
-                </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="User" asp-action="Register" class="btn btn-primary btn-lg">Create an account</a>
+                <a asp-controller="User" asp-action="Login" class="btn btn-outline-secondary btn-lg">Log in</a>
             </div>
         </div>
 
-        <div class="col-lg-5">
-            <div class="bg-primary-subtle rounded-4 p-4 p-md-5 shadow-sm">
-                <div class="bg-white rounded-4 p-4 shadow-sm">
-                    <div class="d-flex justify-content-between align-items-start mb-4">
-                        <div>
-                            <p class="text-secondary small mb-1">Made for students</p>
-                            <h2 class="h4 fw-bold mb-0">Keep it in the loop.</h2>
-                        </div>
-                        <span class="fs-1" aria-hidden="true">📚</span>
-                    </div>
-                    <div class="border-top pt-3">
-                        <p class="mb-2 fw-semibold">One simple place to:</p>
-                        <ul class="list-unstyled text-secondary mb-0">
-                            <li class="mb-2">✓ Discover affordable course materials</li>
-                            <li class="mb-2">✓ Sell books you no longer need</li>
-                            <li>✓ Connect with students on campus</li>
-                        </ul>
-                    </div>
-                </div>
+        <div class="col-lg-5" aria-hidden="true">
+            <div class="shelf">
+                <span class="spine spine-1"></span>
+                <span class="spine spine-2"></span>
+                <span class="spine spine-3"></span>
+                <span class="spine spine-4"></span>
+                <span class="spine spine-5"></span>
+                <span class="spine spine-6"></span>
+                <span class="spine spine-7 spine-leaning"></span>
+                <span class="price-sticker">$18</span>
             </div>
         </div>
     </div>

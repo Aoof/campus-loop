@@ -4,7 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - CampusLoop</title>
-    <script type="importmap"></script>
+    <partial name="_FirebaseImportMap" />
+    <link rel="preload" href="~/fonts/literata-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="~/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CampusLoop.styles.css" asp-append-version="true" />
@@ -12,9 +14,9 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm site-nav">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CampusLoop</a>
+                <a class="navbar-brand site-brand" asp-area="" asp-controller="Home" asp-action="Index">CampusLoop</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -22,27 +24,27 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
                     <ul class="navbar-nav">
                         <li class="nav-item d-none" data-nav-member>
-                            <a id="nav-messages" class="nav-link text-dark" href="/Messages">
+                            <a id="nav-messages" class="nav-link" href="/Messages">
                                 Messages
-                                <span id="nav-unread" class="badge rounded-pill text-bg-primary d-none"></span>
+                                <span id="nav-unread" class="nav-count d-none"></span>
                             </a>
                         </li>
                         <li class="nav-item d-none" data-nav-member>
-                            <a id="nav-dashboard" class="nav-link text-dark" href="/Buyer/Index">Dashboard</a>
+                            <a id="nav-dashboard" class="nav-link" href="/Buyer/Index">Dashboard</a>
                         </li>
                         <li class="nav-item d-none" data-nav-member>
-                            <button id="nav-logout" type="button" class="btn btn-link nav-link text-dark">Log out</button>
+                            <button id="nav-logout" type="button" class="btn btn-link nav-link">Log out</button>
                         </li>
                         <li class="nav-item" data-nav-guest>
-                            <a class="nav-link text-dark" asp-area="" asp-controller="User" asp-action="Login">Log in</a>
+                            <a class="nav-link" asp-area="" asp-controller="User" asp-action="Login">Log in</a>
                         </li>
                     </ul>
                 </div>
@@ -55,9 +57,10 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - CampusLoop - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="site-footer">
+        <div class="container d-flex justify-content-between flex-wrap gap-2">
+            <span>&copy; 2026 CampusLoop</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy and encryption</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
