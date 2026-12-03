@@ -45,11 +45,11 @@
                             <label asp-for="Role" class="form-label fw-semibold">Account type</label>
                             <select asp-for="Role" class="form-select form-select-lg">
                                 <option value="">Choose Buyer or Seller</option>
-                                <option value="Buyer">Buyer</option>
-                                <option value="Seller">Seller</option>
+                                <option value="Buyer">Buyer (I want to buy books)</option>
+                                <option value="Seller">Seller (I want to sell and buy books)</option>
                             </select>
                             <span asp-validation-for="Role" class="text-danger"></span>
-                            <div class="form-text">This choice is fixed after registration.</div>
+                            <div class="form-text">Sellers can buy too. Buyers can start selling later from their dashboard.</div>
                         </div>
 
                         <button type="submit" class="btn btn-primary btn-lg w-100">Create account</button>

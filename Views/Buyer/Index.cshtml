@@ -2,7 +2,7 @@
     ViewData["Title"] = "Buyer Dashboard";
 }
 
-<main class="page-narrow py-4 py-lg-5">
+<main class="page-narrow py-4 py-lg-5" data-auth-gate>
     <h1 class="mb-2">Hi, <span id="buyer-name">Buyer</span></h1>
     <p class="text-secondary mb-4">Find a book on your campus and message the seller.</p>
 
@@ -18,6 +18,12 @@
                 <a asp-controller="Messages" asp-action="Index" class="ledger-row">
                     <strong>Messages</strong>
                     <span>Your conversations with sellers.</span>
+                </a>
+            </li>
+            <li>
+                <a asp-controller="Seller" asp-action="Join" class="ledger-row">
+                    <strong>Start selling</strong>
+                    <span>List your own books. You can still buy as usual.</span>
                 </a>
             </li>
             <li>

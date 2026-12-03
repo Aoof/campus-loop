@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Start selling";
+}
+
+<main class="page-narrow py-4 py-lg-5" data-auth-gate>
+    <h1 class="mb-2">Start selling</h1>
+    <p class="text-secondary mb-4">
+        List the textbooks you no longer need. You keep everything you can do now: browsing, messaging sellers and buying.
+    </p>
+
+    <ul class="ledger mb-4">
+        <li class="ledger-row">
+            <strong>What changes</strong>
+            <span>Your account becomes a seller account and gains My listings and Add a listing.</span>
+        </li>
+        <li class="ledger-row">
+            <strong>Can I switch back?</strong>
+            <span>No. Once you sell, your listings and conversations stay tied to your account.</span>
+        </li>
+    </ul>
+
+    <button id="become-seller" type="button" class="btn btn-primary btn-lg">Start selling</button>
+    <a asp-controller="Buyer" asp-action="Index" class="btn btn-link btn-lg">Not now</a>
+    <div id="become-seller-error" class="alert alert-danger d-none mt-3" role="alert"></div>
+</main>
+
+@section Scripts {
+    <script type="module" src="~/js/become-seller.js" asp-append-version="true"></script>
+}

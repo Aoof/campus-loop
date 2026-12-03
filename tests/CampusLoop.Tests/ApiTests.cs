@@ -193,12 +193,21 @@ public class ApiTests : IClassFixture<ChatFactory>
     }
 
     [Fact]
-    public async Task Sellers_cannot_start_conversations_even_on_other_sellers_listings()
+    public async Task Sellers_can_start_conversations_on_other_sellers_listings()
     {
         var s = await Scenario.CreateAsync(_factory, startConversation: false);
         var otherSeller = "seller-" + Random64.Id();
         _factory.Firebase.Roles[otherSeller] = "Seller";
         var response = await _factory.ClientFor(otherSeller)
+            .PostAsJsonAsync("/api/chat/conversations", new { bookId = s.BookId });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Users_without_a_profile_cannot_start_conversations()
+    {
+        var s = await Scenario.CreateAsync(_factory, startConversation: false);
+        var response = await _factory.ClientFor("norole-" + Random64.Id())
             .PostAsJsonAsync("/api/chat/conversations", new { bookId = s.BookId });
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }

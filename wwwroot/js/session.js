@@ -36,7 +36,7 @@ function redirect(url) {
 }
 
 // Resolves with { user, profile } or redirects (and never resolves).
-// Pass { role } to restrict the page to Buyers or Sellers.
+// Pass { role: "Seller" } to restrict a page to sellers; every signed-in user may use buyer pages.
 export async function requireUser(options) {
     const role = options && options.role;
     const user = await authReady;
@@ -44,20 +44,59 @@ export async function requireUser(options) {
 
     let profile;
     try {
-        const snapshot = await get(ref(db, `users/${user.uid}`));
-        profile = snapshot.exists() ? snapshot.val() : null;
+        profile = await readProfile(user.uid);
     } catch (error) {
-        profile = null;
+        // A failed read is not "no profile": don't bounce a signed-in user to the login page.
+        return showLoadError(friendlyError(error));
     }
-    if (!profile || !dashboards[profile.role]) return redirect("/User/Login");
-    if (role && profile.role !== role) return redirect(dashboards[profile.role]);
+    // Signed in but no usable profile: end the session so the login page can explain it.
+    if (!profile || !dashboards[profile.role]) {
+        try { await signOut(auth); } catch (error) { }
+        return redirect("/User/Login?reason=profile");
+    }
+    // Sellers can also buy, so only seller-only pages turn anyone away.
+    if (role === "Seller" && profile.role !== "Seller") return redirect("/Seller/Join");
 
     // Leave the page if the user signs out (e.g. in another tab).
     onAuthStateChanged(auth, function (current) {
         if (!current) window.location.href = "/User/Login";
     });
 
+    revealGatedContent();
     return { user, profile };
+}
+
+export function revealGatedContent() {
+    document.querySelectorAll("[data-auth-gate]").forEach(function (element) {
+        element.removeAttribute("data-auth-gate");
+    });
+}
+
+// Reads users/{uid}, retrying once; resolves null only when the node really doesn't exist.
+export async function readProfile(uid) {
+    let lastError;
+    for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+            const snapshot = await get(ref(db, `users/${uid}`));
+            return snapshot.exists() ? snapshot.val() : null;
+        } catch (error) {
+            lastError = error;
+        }
+    }
+    throw lastError;
+}
+
+function showLoadError(message) {
+    const alert = document.createElement("div");
+    alert.className = "alert alert-danger page-narrow my-4";
+    alert.setAttribute("role", "alert");
+    alert.append(`${message} `);
+    const retry = document.createElement("a");
+    retry.href = window.location.href;
+    retry.textContent = "Try again";
+    alert.append(retry);
+    document.querySelector("main")?.replaceWith(alert);
+    return new Promise(function () { });
 }
 
 // Fresh Firebase ID token (the SDK refreshes it automatically when it is close to expiring).

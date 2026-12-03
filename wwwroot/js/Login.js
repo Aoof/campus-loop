@@ -4,10 +4,10 @@ import {
     signInWithEmailAndPassword,
     sendPasswordResetEmail,
     ref,
-    get,
-    set
+    set,
+    signOut
 } from "./firebase.js";
-import { friendlyError, dashboardFor } from "./session.js";
+import { friendlyError, dashboardFor, currentUser, readProfile, revealGatedContent } from "./session.js";
 
 const form = document.getElementById("login-form");
 const error = document.getElementById("error");
@@ -90,16 +90,16 @@ form.addEventListener("submit", async function (event) {
         const credential = await signInWithEmailAndPassword(auth, email, password);
         const user = credential.user;
 
-        const snapshot = await get(ref(db, `users/${user.uid}`));
+        const profile = await readProfile(user.uid);
 
-        if (!snapshot.exists()) {
+        if (!profile) {
+            await signOut(auth);
             showError("Your user profile was not found.");
             return;
         }
 
-        const profile = snapshot.val();
-
         if (profile.role !== "Buyer" && profile.role !== "Seller") {
+            await signOut(auth);
             showError("Your account role is invalid.");
             return;
         }
@@ -119,3 +119,23 @@ form.addEventListener("submit", async function (event) {
         submitButton.disabled = false;
     }
 });
+
+// Already signed in (e.g. a returning visitor)? Go straight to the dashboard instead of showing the form.
+const existing = await currentUser();
+if (existing) {
+    try {
+        const profile = await readProfile(existing.uid);
+        if (profile && (profile.role === "Buyer" || profile.role === "Seller")) {
+            window.location.replace(dashboardFor(profile.role));
+            await new Promise(function () { });
+        }
+        await signOut(auth);
+        showError("Your user profile was not found.");
+    } catch (firebaseError) {
+        showError(friendlyError(firebaseError));
+    }
+}
+if (new URLSearchParams(window.location.search).get("reason") === "profile" && !existing) {
+    showError("Your user profile was not found. Please contact support or register again.");
+}
+revealGatedContent();

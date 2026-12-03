@@ -10,6 +10,12 @@ public class SellerController : Controller
         return View();
     }
 
+    public IActionResult Join()
+    {
+        ViewData["Title"] = "Start selling";
+        return View();
+    }
+
     public IActionResult Listings()
     {
         ViewData["Title"] = "My Listings";
