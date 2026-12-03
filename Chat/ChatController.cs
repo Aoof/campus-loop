@@ -106,8 +106,8 @@ public class ChatController : ControllerBase
         if (existing is not null) return Ok(new { id = existing.Id });
 
         if (book.Status != "Available") return Conflict(new { message = "This listing is no longer available." });
-        if (await _firebase.GetRoleAsync(uid, token, ct) != "Buyer")
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Only buyers can start a conversation." });
+        if (await _firebase.GetRoleAsync(uid, token, ct) is null)
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Finish setting up your account to start a conversation." });
         if (await _access.IsBlockedAsync(uid, book.SellerId, ct))
             return StatusCode(StatusCodes.Status403Forbidden, new { message = "You can't message this seller." });
 

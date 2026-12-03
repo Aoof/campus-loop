@@ -325,10 +325,10 @@ function renderList() {
             el.listEmptyText.textContent = "No conversations match your search.";
         } else if (state.listingFilter) {
             el.listEmptyText.textContent = "Nobody has messaged you about this listing yet.";
-        } else if (state.myRole === "Seller") {
-            el.listEmptyText.textContent = "When a buyer messages you about a listing, it shows up here.";
         } else {
-            el.listEmptyText.textContent = "No conversations yet. Find a book and tap Message seller.";
+            el.listEmptyText.textContent = state.myRole === "Seller"
+                ? "Buyers who message you about a listing show up here, and so do sellers you message."
+                : "No conversations yet. Find a book and tap Message seller.";
             el.listEmptyAction.classList.remove("d-none");
         }
     }

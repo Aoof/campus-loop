@@ -16,6 +16,7 @@ const category = document.getElementById("browse-category");
 const error = document.getElementById("browse-error");
 
 let books = [];
+let me = null;
 
 function render() {
     const term = search.value.trim().toLowerCase();
@@ -40,8 +41,14 @@ function render() {
         field("condition").textContent = book.condition;
         field("category").textContent = book.category;
         field("description").textContent = (book.description || "").slice(0, 140);
-        field("message").href = `/Messages?book=${encodeURIComponent(book.id)}`;
-        field("message").setAttribute("aria-label", `Message the seller about ${book.title}`);
+        if (book.sellerId === me) {
+            field("message").textContent = "Your listing";
+            field("message").href = `/Book/Edit/${encodeURIComponent(book.id)}`;
+            field("message").setAttribute("aria-label", `Edit your listing ${book.title}`);
+        } else {
+            field("message").href = `/Messages?book=${encodeURIComponent(book.id)}`;
+            field("message").setAttribute("aria-label", `Message the seller about ${book.title}`);
+        }
 
         if (book.imageUrl) {
             field("image").src = book.imageUrl;
@@ -62,7 +69,7 @@ function render() {
 search.addEventListener("input", render);
 category.addEventListener("change", render);
 
-await requireUser({ role: "Buyer" });
+({ user: { uid: me } } = await requireUser());
 
 onValue(query(ref(db, "books"), orderByChild("status"), equalTo("Available")), function (snapshot) {
     books = [];

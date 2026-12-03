@@ -2,8 +2,8 @@
     ViewData["Title"] = "Used textbooks from students on your campus";
 }
 
-<main class="py-4 py-lg-5">
-    <div class="row align-items-end g-5">
+<main class="py-4 py-lg-5" data-auth-gate>
+    <div id="home-guest" class="row align-items-end g-5">
         <div class="col-lg-7">
             <h1 class="home-title mb-4">Textbooks from students who just finished the course.</h1>
             <p class="home-lede mb-4">
@@ -29,4 +29,51 @@
             </div>
         </div>
     </div>
+
+    <section id="home-member" class="d-none" aria-labelledby="home-greeting">
+        <h1 id="home-greeting" class="mb-1">Hi, <span id="home-name"></span></h1>
+        <p id="home-subtitle" class="text-secondary mb-4">Here is what is going on at your school.</p>
+
+        <dl class="stat-row mb-5">
+            <div class="stat">
+                <dt>Listings available</dt>
+                <dd id="stat-available">–</dd>
+            </div>
+            <div class="stat" id="stat-mine-wrap">
+                <dt>Your active listings</dt>
+                <dd id="stat-mine">–</dd>
+            </div>
+            <div class="stat">
+                <dt>Unread conversations</dt>
+                <dd id="stat-unread">–</dd>
+            </div>
+        </dl>
+
+        <div class="row g-5">
+            <div class="col-lg-7">
+                <h2 class="h4 mb-3">Newest listings</h2>
+                <p id="home-latest-status" class="text-secondary" role="status">Loading listings…</p>
+                <ul id="home-latest" class="ledger d-none"></ul>
+                <p class="mt-3"><a asp-controller="Buyer" asp-action="Books" class="fw-semibold">Browse all listings</a></p>
+            </div>
+            <div class="col-lg-5">
+                <h2 class="h4 mb-3">Jump to</h2>
+                <ul id="home-actions" class="ledger"></ul>
+            </div>
+        </div>
+    </section>
 </main>
+
+<template id="home-latest-template">
+    <li>
+        <a data-field="link" class="ledger-row home-listing">
+            <strong data-field="title"></strong>
+            <span data-field="meta"></span>
+            <span class="home-listing-price" data-field="price"></span>
+        </a>
+    </li>
+</template>
+
+@section Scripts {
+    <script type="module" src="~/js/home.js" asp-append-version="true"></script>
+}
