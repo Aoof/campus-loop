@@ -83,7 +83,33 @@ export function dashboardFor(role) {
     return dashboards[role] || "/User/Login";
 }
 
+// Campus lab computers are shared, so signing out offers to remove this browser's chat keys
+// (default: yes). Keeping them lets the same person read their messages here next time.
+async function offerToRemoveChatKeys(user) {
+    try {
+        const keystore = await import("./chat/keystore.js");
+        const device = await keystore.getDevice(user.uid);
+        if (!device) return;
+        const remove = window.confirm(
+            "Remove your chat keys from this browser?\n\n" +
+            "Choose OK on a shared or lab computer. Choose Cancel on your own device to keep reading your messages here.");
+        if (!remove) return;
+        try {
+            const chat = await import("./chat/api.js");
+            await chat.removeDevice(device.deviceId);
+        } catch (error) { /* offline: the keys are still wiped locally */ }
+        await keystore.wipeUser(user.uid);
+    } catch (error) {
+        // IndexedDB unavailable; nothing stored to remove.
+    }
+}
+
 export async function logout() {
+    const user = auth.currentUser;
+    if (user) {
+        await offerToRemoveChatKeys(user);
+        sessionStorage.removeItem(`campusloop.chatDevice.${user.uid}`);
+    }
     await signOut(auth);
     window.location.href = "/User/Login";
 }

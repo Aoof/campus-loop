@@ -46,3 +46,45 @@ export async function getConversationDevices(conversationId) {
     if (!response.ok) throw new Error(await readError(response));
     return response.json();
 }
+
+async function json(response) {
+    if (!response.ok) {
+        const error = new Error(await readError(response));
+        error.status = response.status;
+        throw error;
+    }
+    return response.status === 204 ? null : response.json();
+}
+
+function post(url, body) {
+    return apiFetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+    });
+}
+
+export async function listConversations() {
+    return json(await apiFetch("/api/chat/conversations"));
+}
+
+// Get-or-create the caller's conversation about a listing. Resolves with { id }.
+export async function openConversation(bookId) {
+    return json(await post("/api/chat/conversations", { bookId }));
+}
+
+export async function getMessages(conversationId, beforeSeq, limit) {
+    const params = new URLSearchParams();
+    if (beforeSeq) params.set("beforeSeq", String(beforeSeq));
+    if (limit) params.set("limit", String(limit));
+    const query = params.toString();
+    return json(await apiFetch(`/api/chat/conversations/${encodeURIComponent(conversationId)}/messages${query ? `?${query}` : ""}`));
+}
+
+export async function blockUser(uid) {
+    return json(await post("/api/chat/blocks", { uid }));
+}
+
+export async function reportConversation(conversationId, reason, evidence) {
+    return json(await post("/api/chat/reports", { conversationId, reason, evidence }));
+}

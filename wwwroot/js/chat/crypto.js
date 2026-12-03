@@ -194,7 +194,7 @@ export async function encryptMessage(options) {
  *        returns the sender device's pinned ECDSA public key (base64), or null if unknown
  * @param {{conversationId?: string, senderUid?: string}} [options.expect]
  *        what the server claimed; a mismatch means the message was moved or forged
- * @returns {Promise<{plaintext: any, header: object}>}
+ * @returns {Promise<{plaintext: any, header: object, messageKey: string}>}
  */
 export async function decryptMessage(options) {
     const { deviceId, encPrivateKey, resolveSenderSigKey, expect } = options;
@@ -232,9 +232,10 @@ export async function decryptMessage(options) {
     if (!entry) throw new CryptoError("no-key", "This message was sent before this browser was set up.");
 
     let messageKey;
+    let raw;
     try {
         const kek = await deriveKek(encPrivateKey, await importEncPublicKey(envelope.epk), header.clientMessageId, deviceId);
-        const raw = await subtle.decrypt({ name: "AES-GCM", iv: fromBase64(entry.iv) }, kek, fromBase64(entry.wk));
+        raw = await subtle.decrypt({ name: "AES-GCM", iv: fromBase64(entry.iv) }, kek, fromBase64(entry.wk));
         messageKey = await subtle.importKey("raw", raw, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
     } catch (error) {
         if (error instanceof CryptoError) throw error;
@@ -248,7 +249,8 @@ export async function decryptMessage(options) {
             messageKey,
             fromBase64(envelope.ct)
         );
-        return { plaintext: JSON.parse(decoder.decode(plain)), header };
+        // messageKey opens this one message only; a report hands it to moderators as proof.
+        return { plaintext: JSON.parse(decoder.decode(plain)), header, messageKey: toBase64(raw) };
     } catch (error) {
         throw new CryptoError("decrypt", "Message could not be decrypted.");
     }

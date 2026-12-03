@@ -40,6 +40,8 @@ function render() {
         field("condition").textContent = book.condition;
         field("category").textContent = book.category;
         field("description").textContent = (book.description || "").slice(0, 140);
+        field("message").href = `/Messages?book=${encodeURIComponent(book.id)}`;
+        field("message").setAttribute("aria-label", `Message the seller about ${book.title}`);
 
         if (book.imageUrl) {
             field("image").src = book.imageUrl;
@@ -65,7 +67,7 @@ onValue(query(ref(db, "books"), orderByChild("status"), equalTo("Available")), f
     books = [];
     snapshot.forEach(function (child) {
         const book = child.val();
-        if (book) books.push(book);
+        if (book) books.push({ ...book, id: child.key });
     });
     books.sort(function (a, b) {
         return (b.createdAt || "").localeCompare(a.createdAt || "");

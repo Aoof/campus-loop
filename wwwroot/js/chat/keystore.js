@@ -82,9 +82,11 @@ export async function checkContact(ownerUid, contactUid, currentDevices) {
     return diffDevices(record ? record.devices : null, currentDevices);
 }
 
-// Pin what we see now. Call for first contact, and after the user acknowledges a change.
+// Pin what we see now. Call for first contact, for new devices, and after the user acknowledges a change.
+// Devices that disappeared stay pinned so their old messages still verify.
 export async function pinContact(ownerUid, contactUid, currentDevices) {
-    const devices = {};
+    const record = await get(PINS, `${ownerUid}:${contactUid}`);
+    const devices = { ...(record ? record.devices : {}) };
     for (const device of currentDevices) {
         devices[device.deviceId] = { encPub: device.encPub, sigPub: device.sigPub };
     }
