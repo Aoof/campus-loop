@@ -1,0 +1,83 @@
+@{
+    ViewData["Title"] = "Listing Details";
+}
+
+<main class="py-4 py-lg-5" data-auth-gate>
+    <a asp-controller="Buyer" asp-action="Books" class="crumb">
+        &larr; Back to listings
+    </a>
+
+    <div id="details-error" class="alert alert-danger d-none mt-3" role="alert"></div>
+
+    <p id="details-status" class="text-secondary mt-3" role="status" aria-live="polite">
+        Loading listing...
+    </p>
+
+    <div id="details-content" class="row g-4 mt-2 d-none">
+
+        <!-- Book image -->
+        <div class="col-md-5">
+            <div class="book-card-media">
+                <img id="details-image" class="book-card-image w-100 d-none" alt="" referrerpolicy="no-referrer" />
+
+                <div id="details-noimage" class="book-card-noimage">
+                    No image available
+                </div>
+            </div>
+        </div>
+
+        <!-- Book details -->
+        <div class="col-md-7">
+            <h1 id="details-title" class="h2 mb-2"></h1>
+
+            <p id="details-author" class="text-secondary"></p>
+
+            <h2 id="details-price" class="h3 mb-3"></h2>
+
+            <div class="mb-3">
+                <span id="details-condition" class="badge text-bg-secondary"></span>
+
+                <span id="details-category" class="badge text-bg-secondary"></span>
+            </div>
+
+            <h2 class="h5 mt-4">Description</h2>
+            <p id="details-description"></p>
+
+            <hr />
+
+            <!-- Additional book information -->
+            <h2 class="h5">Book information</h2>
+
+            <dl class="row">
+                <dt class="col-sm-4">Edition</dt>
+                <dd id="details-edition" class="col-sm-8"></dd>
+
+                <dt class="col-sm-4">Publisher</dt>
+                <dd id="details-publisher" class="col-sm-8"></dd>
+
+                <dt class="col-sm-4">ISBN</dt>
+                <dd id="details-isbn" class="col-sm-8"></dd>
+
+                <dt class="col-sm-4">Publication year</dt>
+                <dd id="details-year" class="col-sm-8"></dd>
+            </dl>
+
+            <hr />
+
+            <!-- Seller information -->
+            <h2 class="h5">Seller information</h2>
+
+            <p id="details-seller" class="mb-3">
+                Loading seller...
+            </p>
+
+            <a id="details-message" class="btn btn-primary" href="#">
+                Message seller
+            </a>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script type="module" src="~/js/book-details.js" asp-append-version="true"></script>
+}
