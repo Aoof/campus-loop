@@ -1,0 +1,94 @@
+@{
+    ViewData["Title"] = "Listing Details";
+}
+
+<main class="listing-details-page py-4 py-lg-5" data-auth-gate>
+
+    <a asp-controller="Buyer" asp-action="Books" class="crumb">
+        &larr; Back to listings
+    </a>
+
+    <div id="details-error" class="alert alert-danger d-none mt-3" role="alert"></div>
+
+    <p id="details-status" class="text-secondary mt-3" role="status" aria-live="polite">
+        Loading listing...
+    </p>
+
+    <div id="details-content" class="listing-details-layout d-none">
+
+        <section class="listing-details-image">
+            <div class="listing-cover-frame">
+                <img id="details-image" class="d-none" alt="" referrerpolicy="no-referrer" />
+
+                <div id="details-noimage" class="listing-no-image">
+                    <span>CampusLoop</span>
+                    <strong>Book cover unavailable</strong>
+                </div>
+            </div>
+            <p class="listing-image-caption">
+                Listed by a student on your campus
+            </p>
+        </section>
+
+        <section class="listing-details-info">
+            <span class="home-kicker">Available textbook</span>
+
+            <h1 id="details-title"></h1>
+
+            <p id="details-author" class="listing-author"></p>
+
+            <div class="listing-price-row">
+                <span id="details-price" class="price-sticker"></span>
+            </div>
+
+            <div class="listing-tags">
+                <span id="details-condition" class="badge text-bg-secondary"></span>
+                <span id="details-category" class="badge text-bg-secondary"></span>
+            </div>
+
+            <div class="listing-description">
+                <h2>Description</h2>
+                <p id="details-description"></p>
+            </div>
+
+            <div class="listing-book-info">
+                <h2>Book information</h2>
+
+                <dl>
+                    <div>
+                        <dt>Edition</dt>
+                        <dd id="details-edition"></dd>
+                    </div>
+                    <div>
+                        <dt>Publisher</dt>
+                        <dd id="details-publisher"></dd>
+                    </div>
+                    <div>
+                        <dt>ISBN</dt>
+                        <dd id="details-isbn"></dd>
+                    </div>
+                    <div>
+                        <dt>Publication year</dt>
+                        <dd id="details-year"></dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="listing-seller">
+                <div>
+                    <span class="home-kicker">Sold by</span>
+                    <h2 id="details-seller">Loading seller...</h2>
+                    <p>Connect directly with the seller to ask questions.</p>
+                </div>
+
+                <a id="details-message" class="btn btn-primary" href="#">
+                    Message seller
+                </a>
+            </div>
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    <script type="module" src="~/js/book-details.js" asp-append-version="true"></script>
+}

@@ -2,45 +2,82 @@
     ViewData["Title"] = "Seller Dashboard";
 }
 
-<main class="seller-dashboard page-narrow py-4 py-lg-5" data-auth-gate>
-    <h1 class="mb-2">Hi, <span id="seller-name">Seller</span></h1>
-    <p class="text-secondary mb-4">Keep your listings current and answer the buyers who write to you.</p>
+<main class="dashboard-layout py-4 py-lg-5 seller-dashboard" data-auth-gate>
+    <aside class="dashboard-sidebar">
+        <div class="dashboard-profile">
+            <span class="dashboard-eyebrow">Seller account</span>
+            <h1>Hi, <span id="seller-name">Seller</span></h1>
+            <p>Manage your listings and connect with students interested in your books.</p>
+        </div>
 
-    <nav aria-label="Seller dashboard">
-        <ul class="ledger">
-            <li>
-                <a asp-controller="Seller" asp-action="Listings" class="ledger-row">
-                    <strong>My listings</strong>
-                    <span>Edit, mark sold or remove what you have listed.</span>
+        <nav aria-label="Seller dashboard">
+            <ul class="dashboard-menu">
+                <li>
+                    <a asp-controller="Seller" asp-action="Listings" class="dashboard-menu-link">
+                        My Listings
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Book" asp-action="Create" class="dashboard-menu-link active">
+                        Add a Listing
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Buyer" asp-action="Books" class="dashboard-menu-link">
+                        Browse Listings
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Messages" asp-action="Index" class="dashboard-menu-link">
+                        Messages
+                    </a>
+                </li>
+                <li>
+                    <button id="seller-logout" type="button" class="dashboard-menu-link">
+                        Log out
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <section class="dashboard-main">
+        <div class="dashboard-heading">
+            <span class="dashboard-eyebrow">Your seller workspace</span>
+            <h2>Give your books a second life.</h2>
+            <p>Reach students looking for affordable textbooks at your school.</p>
+        </div>
+
+        <div class="dashboard-feature">
+            <div>
+                <span class="dashboard-eyebrow">Manage your books</span>
+                <h3>Ready to list your next textbook?</h3>
+                <p>
+                    Add book details, set your price, and make your listing
+                    available to other students.
+                </p>
+                <a asp-controller="Book" asp-action="Create" class="btn btn-primary">
+                    Add a Listing
                 </a>
-            </li>
-            <li>
-                <a asp-controller="Book" asp-action="Create" class="ledger-row">
-                    <strong>Add a listing</strong>
-                    <span>Look a book up by ISBN and set a price.</span>
-                </a>
-            </li>
-            <li>
-                <a asp-controller="Buyer" asp-action="Books" class="ledger-row">
-                    <strong>Browse listings</strong>
-                    <span>Buy from other students on your campus.</span>
-                </a>
-            </li>
-            <li>
-                <a asp-controller="Messages" asp-action="Index" class="ledger-row">
-                    <strong>Messages</strong>
-                    <span>Buyers asking about your listings, and sellers you've contacted.</span>
-                </a>
-            </li>
-            <li>
-                <button id="seller-logout" type="button" class="ledger-row">
-                    <strong>Log out</strong>
-                    <span>End your session on this browser.</span>
-                </button>
-            </li>
-        </ul>
-    </nav>
-    <div id="seller-dashboard-error" class="alert alert-danger d-none mt-3 mb-0" role="alert"></div>
+            </div>
+        </div>
+
+        <div class="dashboard-shortcuts">
+            <a asp-controller="Seller" asp-action="Listings" class="dashboard-shortcut">
+                <span class="dashboard-eyebrow">Your inventory</span>
+                <strong>My Listings</strong>
+                <span>View and manage your published books.</span>
+            </a>
+
+            <a asp-controller="Messages" asp-action="Index" class="dashboard-shortcut">
+                <span class="dashboard-eyebrow">Stay connected</span>
+                <strong>Messages</strong>
+                <span>Respond to students interested in your books.</span>
+            </a>
+        </div>
+
+        <div id="seller-dashboard-error" class="alert alert-danger d-none mt-3 mb-0" role="alert"></div>
+    </section>
 </main>
 
 @section Scripts {

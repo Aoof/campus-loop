@@ -2,54 +2,121 @@
     ViewData["Title"] = "Browse Listings";
 }
 
-<main class="py-4 py-lg-5" data-auth-gate>
-    <a asp-controller="Buyer" asp-action="Index" class="crumb">Dashboard</a>
-    <h1 class="h2 mb-3">Browse listings</h1>
+<main class="browse-layout py-4 py-lg-5" data-auth-gate>
 
-    <div id="browse-error" class="alert alert-danger d-none" role="alert"></div>
-
-    <div class="row g-2 mb-4">
-        <div class="col-md-8">
-            <label for="browse-search" class="visually-hidden">Search listings</label>
-            <input id="browse-search" type="search" class="form-control" placeholder="Search by title, author or ISBN" autocomplete="off" />
+    <aside class="browse-sidebar">
+        <div class="dashboard-profile">
+            <span class="dashboard-eyebrow">Buyer account</span>
+            <h2>Explore books</h2>
+            <p>Find affordable textbooks from students at your school.</p>
         </div>
-        <div class="col-md-4">
-            <label for="browse-category" class="visually-hidden">Category</label>
-            <select id="browse-category" class="form-select">
-                <option value="">All categories</option>
-                <option>Textbook</option>
-                <option>School Supplies</option>
-                <option>Other</option>
-            </select>
-        </div>
-    </div>
 
-    <p id="browse-status" class="text-secondary" role="status" aria-live="polite">Loading listings…</p>
-    <div id="browse-grid" class="row g-3"></div>
+        <nav aria-label="Buyer navigation">
+            <ul class="dashboard-menu">
+                <li>
+                    <a asp-controller="Buyer" asp-action="Books" class="dashboard-menu-link active" aria-current="page">
+                        Browse Listings
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Messages" asp-action="Index" class="dashboard-menu-link">
+                        Messages
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Seller" asp-action="Join" class="dashboard-menu-link">
+                        Start Selling
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Buyer" asp-action="Index" class="dashboard-menu-link">
+                        Dashboard
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
 
-    <template id="browse-card-template">
-        <div class="col-sm-6 col-lg-4">
-            <article class="card book-card h-100">
-                <div class="book-card-media">
-                    <img data-field="image" class="book-card-image card-img-top d-none" alt="" loading="lazy" referrerpolicy="no-referrer" />
-                    <span data-field="noimage" class="book-card-noimage" aria-hidden="true"></span>
-                    <span class="price-sticker" data-field="price"></span>
-                </div>
-                <div class="card-body">
-                    <h2 class="h5 mb-1" data-field="title"></h2>
-                    <p class="text-secondary mb-2" data-field="author"></p>
-                    <p class="mb-2">
-                        <span class="badge text-bg-secondary" data-field="condition"></span>
-                        <span class="badge text-bg-secondary" data-field="category"></span>
-                    </p>
-                    <p class="small mb-0" data-field="description"></p>
-                </div>
-                <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
-                    <a data-field="message" class="btn btn-primary w-100" href="#">Message seller</a>
-                </div>
-            </article>
+    <section class="browse-main">
+        <a asp-controller="Buyer" asp-action="Index" class="crumb">Dashboard</a>
+
+        <div class="browse-heading">
+            <div>
+                <span class="home-kicker">The campus marketplace</span>
+                <h1>Browse Listings</h1>
+                <p>Find the books you need, at prices students can afford.</p>
+            </div>
         </div>
-    </template>
+
+        <div id="browse-error" class="alert alert-danger d-none" role="alert"></div>
+
+        <div class="browse-filters">
+            <div class="browse-search-field">
+                <label for="browse-search">Search books</label>
+                <input id="browse-search" type="search" class="form-control" placeholder="Title, author, ISBN..."
+                       autocomplete="off" />
+            </div>
+
+            <div>
+                <label for="browse-category">Category</label>
+                <select id="browse-category" class="form-select">
+                    <option value="">All categories</option>
+                    <option>Textbook</option>
+                    <option>School Supplies</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="browse-condition">Condition</label>
+                <select id="browse-condition" class="form-select">
+                    <option value="">All conditions</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="browse-results-heading">
+            <p id="browse-status" class="text-secondary mb-0" role="status" aria-live="polite">
+                Loading listings…
+            </p>
+        </div>
+
+        <div id="browse-grid" class="row g-3"></div>
+
+        <template id="browse-card-template">
+            <div class="col-sm-6 col-xl-4">
+                <article class="card book-card h-100">
+                    <div class="book-card-media">
+                        <img data-field="image" class="book-card-image card-img-top d-none" alt="" loading="lazy"
+                             referrerpolicy="no-referrer" />
+                        <span data-field="noimage" class="book-card-noimage" aria-hidden="true"></span>
+                        <span class="price-sticker" data-field="price"></span>
+                    </div>
+
+                    <div class="card-body">
+                        <h2 class="h5 mb-1" data-field="title"></h2>
+                        <p class="text-secondary mb-2" data-field="author"></p>
+                        <p class="mb-2">
+                            <span class="badge text-bg-secondary" data-field="condition"></span>
+                            <span class="badge text-bg-secondary" data-field="category"></span>
+                        </p>
+                        <p class="small mb-0" data-field="description"></p>
+                    </div>
+
+                    <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+                        <div class="d-grid gap-2">
+                            <a data-field="details" class="btn btn-outline-primary" href="#">
+                                View details
+                            </a>
+                            <a data-field="message" class="btn btn-primary" href="#">
+                                Message seller
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </template>
+    </section>
 </main>
 
 @section Scripts {

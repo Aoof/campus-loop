@@ -720,3 +720,40 @@
 .chat-card-note { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid currentColor; opacity: 0.9; }
 .chat-row.is-theirs .chat-card-note { border-top-color: var(--cl-rule); }
 .chat-row.is-mine .chat-card-note { border-top-color: rgba(255, 255, 255, 0.4); }
+
+/* CampusLoop warm editorial theme overrides. Messaging behaviour is unchanged. */
+.chat-page {
+    --chat-mine: var(--cl-plum, #34213d);
+    --chat-mine-text: #fffaf5;
+    --chat-theirs: #fffaf5;
+    --chat-theirs-text: var(--cl-ink, #2d1d2b);
+    --chat-border: var(--cl-rule, #ddcfc9);
+    --chat-muted: var(--cl-muted, #655563);
+}
+.chat-shell, .chat-gate { border: 1px solid var(--cl-rule); border-radius: 13px; background: var(--cl-sheet); box-shadow: 0 8px 26px rgb(52 33 61 / 6%); }
+.chat-sidebar-header, .chat-thread-header { background: #fbf2ed; }
+.chat-filter, .chat-conversation[aria-current="true"] { background: #f0e3ed; }
+.chat-conversation:hover { background: #faf0eb; }
+.chat-conversation:focus-visible { outline-color: var(--cl-terracotta); }
+.chat-avatar { background: #e8dce9; color: var(--cl-plum); border: 1px solid #d8c5d5; }
+.chat-lock { color: var(--cl-plum); }
+.chat-lock:hover { background: #f0e3ed; }
+.chat-lock.is-warning { color: #8a5a0a; }
+.chat-listing { background: #f7eee9; border-block: 1px solid var(--cl-rule); }
+.chat-listing-image-empty { background: linear-gradient(145deg, #f0d9d0, #e8dce9); }
+.chat-banner-muted { background: #f0e8f0; color: var(--cl-plum); }
+.chat-banner-warning { background: #fbf0cc; color: #6a4a12; }
+.chat-bubble { border-radius: 1.1rem; }
+.chat-row.is-mine .chat-bubble { background: var(--cl-plum); color: #fffaf5; }
+.chat-row.is-theirs .chat-bubble { background: #f1e7e2; color: var(--cl-ink); border: 1px solid var(--cl-rule); }
+.chat-chip { background: #f1e7ed; border-color: #d8c5d5; color: var(--cl-plum); }
+.chat-chip:hover { background: #e8dce9; border-color: var(--cl-plum-soft); }
+.chat-input { background: #fffaf5; }
+.chat-send { background: var(--cl-terracotta); border-color: var(--cl-terracotta); }
+.chat-send:hover { background: var(--cl-terracotta-dark); border-color: var(--cl-terracotta-dark); }
+.chat-unread-dot { background: var(--cl-marigold); border-color: #c69a31; }
+.chat-new-pill { background: var(--cl-plum); color: #fffaf5; border-color: var(--cl-plum); }
+.chat-safety-number { background: #f4ebf3; color: var(--cl-plum); border-color: #d8c5d5; }
+@media (max-width: 767.98px) {
+    .chat-shell { border-radius: 10px; }
+}

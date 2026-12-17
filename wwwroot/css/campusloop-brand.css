@@ -1,0 +1,32 @@
+/* CampusLoop brand assets and category-aware listing placeholders */
+.site-brand { display: inline-flex; align-items: center; gap: .65rem; }
+.site-brand-mark { width: 40px; height: 40px; flex: 0 0 40px; object-fit: cover; border-radius: 11px; }
+.site-brand-label { line-height: 1; }
+
+.book-card-noimage {
+    background-color: #f5ece5;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+.listing-no-image.has-placeholder-art {
+    background-color: #f5ece5;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    box-shadow: none;
+}
+.listing-no-image.has-placeholder-art > span,
+.listing-no-image.has-placeholder-art > strong { display: none; }
+.listing-thumb {
+    width: 58px;
+    height: 68px;
+    object-fit: contain;
+    padding: 2px;
+    border-radius: 7px;
+    background: #f5ece5;
+}
+
+@media (max-width: 575.98px) {
+    .site-brand-mark { width: 34px; height: 34px; flex-basis: 34px; }
+}
