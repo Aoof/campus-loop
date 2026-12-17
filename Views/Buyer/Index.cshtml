@@ -2,39 +2,66 @@
     ViewData["Title"] = "Buyer Dashboard";
 }
 
-<main class="page-narrow py-4 py-lg-5" data-auth-gate>
-    <h1 class="mb-2">Hi, <span id="buyer-name">Buyer</span></h1>
-    <p class="text-secondary mb-4">Find a book on your campus and message the seller.</p>
+<main class="dashboard-layout py-4 py-lg-5" data-auth-gate>
+    <aside class="dashboard-sidebar">
+        <div class="dashboard-profile">
+            <span class="dashboard-eyebrow">Buyer account</span>
+            <h1>Hi, <span id="buyer-name">Buyer</span></h1>
+            <p>Find a book on your campus and message the seller.</p>
+        </div>
 
-    <nav aria-label="Buyer dashboard">
-        <ul class="ledger">
-            <li>
-                <a asp-controller="Buyer" asp-action="Books" class="ledger-row">
-                    <strong>Browse listings</strong>
-                    <span>Everything currently available at your school.</span>
+        <nav aria-label="Buyer dashboard">
+            <ul class="dashboard-menu">
+                <li>
+                    <a asp-controller="Buyer" asp-action="Books" class="dashboard-menu-link active">
+                        Browse Listings
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Messages" asp-action="Index" class="dashboard-menu-link">
+                        Messages
+                    </a>
+                </li>
+                <li>
+                    <button id="buyer-logout" type="button" class="dashboard-menu-link">
+                        Log out
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <section class="dashboard-main">
+        <div class="dashboard-heading">
+            <span class="dashboard-eyebrow">Your campus marketplace</span>
+            <h2>Find your next textbook.</h2>
+            <p>Browse books listed by students at your school.</p>
+        </div>
+
+        <div class="dashboard-feature">
+            <div>
+                <span class="dashboard-eyebrow">Explore the marketplace</span>
+                <h3>Good books deserve a second life.</h3>
+                <p>
+                    Find affordable textbooks, compare conditions,
+                    and connect directly with other students.
+                </p>
+                <a asp-controller="Buyer" asp-action="Books" class="btn btn-primary">
+                    Browse Listings
                 </a>
-            </li>
-            <li>
-                <a asp-controller="Messages" asp-action="Index" class="ledger-row">
-                    <strong>Messages</strong>
-                    <span>Your conversations with sellers.</span>
+            </div>
+        </div>
+            <div class="dashboard-shortcuts">
+                <a asp-controller="Messages" asp-action="Index" class="dashboard-shortcut">
+                    <span class="dashboard-eyebrow">Stay connected</span>
+                    <strong>Your messages</strong>
+                    <span>Continue conversations with sellers about their books.</span>
                 </a>
-            </li>
-            <li>
-                <a asp-controller="Seller" asp-action="Join" class="ledger-row">
-                    <strong>Start selling</strong>
-                    <span>List your own books. You can still buy as usual.</span>
-                </a>
-            </li>
-            <li>
-                <button id="buyer-logout" type="button" class="ledger-row">
-                    <strong>Log out</strong>
-                    <span>End your session on this browser.</span>
-                </button>
-            </li>
-        </ul>
-    </nav>
-    <div id="buyer-dashboard-error" class="alert alert-danger d-none mt-3" role="alert"></div>
+            </div>
+        </div>
+
+        <div id="buyer-dashboard-error" class="alert alert-danger d-none mt-3" role="alert"></div>
+    </section>
 </main>
 
 @section Scripts {

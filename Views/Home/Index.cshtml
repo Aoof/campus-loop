@@ -1,74 +1,98 @@
 @{
-    ViewData["Title"] = "Used textbooks from students on your campus";
+    ViewData["Title"] = "Student textbook and school supplies marketplace";
 }
 
-<main class="py-4 py-lg-5" data-auth-gate>
-    <div id="home-guest" class="row align-items-end g-5">
-        <div class="col-lg-7">
-            <h1 class="home-title mb-4">Textbooks from students who just finished the course.</h1>
-            <p class="home-lede mb-4">
-                Browse what is listed at your school, message the seller, and meet on campus to swap.
-                Your messages are end-to-end encrypted, so only the two of you can read them.
+<main class="home-page py-4 py-lg-5" data-auth-gate>
+    <!-- Public landing page -->
+    <section id="home-guest" class="home-hero home-hero-v2">
+        <div class="home-hero-copy">
+            <span class="home-kicker">The student marketplace</span>
+            <h1 class="home-title">Good finds.<br />Better semesters.</h1>
+            <p class="home-lede">
+                Find affordable textbooks and school essentials from students at your campus.
+                Give useful things a second life — and make your next semester a little easier.
             </p>
-            <div class="d-flex flex-wrap gap-2">
-                <a asp-controller="User" asp-action="Register" class="btn btn-primary btn-lg">Create an account</a>
+            <div class="home-hero-actions">
+                <a asp-controller="User" asp-action="Register" class="btn btn-primary btn-lg">Join CampusLoop</a>
                 <a asp-controller="User" asp-action="Login" class="btn btn-outline-secondary btn-lg">Log in</a>
             </div>
+            <p class="home-trust-note">Textbooks first. Supplies, study gear, and more — all from your campus community.</p>
         </div>
 
-        <div class="col-lg-5" aria-hidden="true">
-            <div class="shelf">
-                <span class="spine spine-1"></span>
-                <span class="spine spine-2"></span>
-                <span class="spine spine-3"></span>
-                <span class="spine spine-4"></span>
-                <span class="spine spine-5"></span>
-                <span class="spine spine-6"></span>
-                <span class="spine spine-7 spine-leaning"></span>
-                <span class="price-sticker">$18</span>
+        <div class="home-hero-visual home-hero-visual-v2" aria-hidden="true">
+            <div class="home-sun-shape"></div>
+            <div class="home-plant-shape"><i></i><i></i><i></i></div>
+            <div class="home-supply-pencil"></div>
+            <div class="home-supply-notebook"><span>NOTES</span><b>Ideas<br />start here.</b></div>
+            <div class="home-supply-calculator"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="home-book-stack home-book-stack-v2">
+                <div class="home-book home-book-back"><span>STUDY GUIDE</span></div>
+                <div class="home-book home-book-middle"><span>THE NEXT CHAPTER</span></div>
+                <div class="home-book home-book-front"><span>CAMPUS EDITION</span><strong>Learn<br />something<br />new.</strong></div>
+            </div>
+            <span class="home-hero-price">Student prices</span>
+            <p class="home-visual-caption">Pass it on. Pick something up.</p>
+        </div>
+    </section>
+
+    <section class="home-value-strip" aria-label="Why CampusLoop">
+        <article><span class="home-value-mark">01</span><div><h2>Save on essentials</h2><p>Find course materials without paying full retail.</p></div></article>
+        <article><span class="home-value-mark">02</span><div><h2>Keep it on campus</h2><p>Connect with students at your school.</p></div></article>
+        <article><span class="home-value-mark">03</span><div><h2>Give items another life</h2><p>Books and supplies can help another student.</p></div></article>
+    </section>
+
+    <!-- Logged-in homepage -->
+    <section id="home-member" class="home-member home-member-v2 d-none" aria-labelledby="home-greeting">
+        <div class="home-member-hero">
+            <div class="home-member-heading">
+                <div>
+                    <span class="home-kicker">Your campus marketplace</span>
+                    <h1 id="home-greeting">Hi, <span id="home-name"></span></h1>
+                    <p id="home-subtitle" class="text-secondary mb-0">Here is what is going on at your school.</p>
+                    <a asp-controller="Buyer" asp-action="Books" class="btn btn-primary home-member-cta">Browse listings</a>
+                </div>
+                <div class="home-member-art" aria-hidden="true">
+                    <div class="home-member-art-circle"></div>
+                    <div class="home-member-book home-member-book-one"></div>
+                    <div class="home-member-book home-member-book-two"></div>
+                    <div class="home-member-notebook"><span>IDEAS</span></div>
+                    <div class="home-member-pencil"></div>
+                </div>
             </div>
         </div>
-    </div>
 
-    <section id="home-member" class="d-none" aria-labelledby="home-greeting">
-        <h1 id="home-greeting" class="mb-1">Hi, <span id="home-name"></span></h1>
-        <p id="home-subtitle" class="text-secondary mb-4">Here is what is going on at your school.</p>
-
-        <dl class="stat-row mb-5">
-            <div class="stat">
-                <dt>Listings available</dt>
-                <dd id="stat-available">–</dd>
-            </div>
-            <div class="stat" id="stat-mine-wrap">
-                <dt>Your active listings</dt>
-                <dd id="stat-mine">–</dd>
-            </div>
-            <div class="stat">
-                <dt>Unread conversations</dt>
-                <dd id="stat-unread">–</dd>
-            </div>
+        <dl class="stat-row home-stats-v2 mb-5">
+            <div class="stat"><dt>Listings available</dt><dd id="stat-available">–</dd></div>
+            <div class="stat" id="stat-mine-wrap"><dt>Your active listings</dt><dd id="stat-mine">–</dd></div>
+            <div class="stat"><dt>Unread conversations</dt><dd id="stat-unread">–</dd></div>
         </dl>
 
-        <div class="row g-5">
-            <div class="col-lg-7">
-                <h2 class="h4 mb-3">Newest listings</h2>
+        <div class="home-member-grid home-member-grid-v2">
+            <section class="home-recent-section">
+                <div class="home-section-heading">
+                    <div><span class="home-kicker">Fresh on campus</span><h2>Recently listed</h2></div>
+                    <a asp-controller="Buyer" asp-action="Books">View all listings</a>
+                </div>
                 <p id="home-latest-status" class="text-secondary" role="status">Loading listings…</p>
-                <ul id="home-latest" class="ledger d-none"></ul>
-                <p class="mt-3"><a asp-controller="Buyer" asp-action="Books" class="fw-semibold">Browse all listings</a></p>
-            </div>
-            <div class="col-lg-5">
-                <h2 class="h4 mb-3">Jump to</h2>
-                <ul id="home-actions" class="ledger"></ul>
-            </div>
+                <ul id="home-latest" class="home-recent-list home-recent-cards d-none"></ul>
+            </section>
+            <aside class="home-actions-panel home-actions-panel-v2">
+                <span class="home-kicker">Your campus shortcuts</span>
+                <h2>Pick up where you left off</h2>
+                <ul id="home-actions" class="home-action-list"></ul>
+            </aside>
         </div>
     </section>
 </main>
 
 <template id="home-latest-template">
-    <li>
-        <a data-field="link" class="ledger-row home-listing">
-            <strong data-field="title"></strong>
-            <span data-field="meta"></span>
+    <li class="home-recent-card-item">
+        <a data-field="link" class="home-listing-card">
+            <span class="home-listing-art" aria-hidden="true"><span></span><i></i></span>
+            <span class="home-listing-copy">
+                <strong data-field="title"></strong>
+                <span data-field="meta"></span>
+            </span>
             <span class="home-listing-price" data-field="price"></span>
         </a>
     </li>

@@ -2,7 +2,8 @@
     ViewData["Title"] = "Listing Details";
 }
 
-<main class="py-4 py-lg-5" data-auth-gate>
+<main class="listing-details-page py-4 py-lg-5" data-auth-gate>
+
     <a asp-controller="Buyer" asp-action="Books" class="crumb">
         &larr; Back to listings
     </a>
@@ -13,68 +14,78 @@
         Loading listing...
     </p>
 
-    <div id="details-content" class="row g-4 mt-2 d-none">
+    <div id="details-content" class="listing-details-layout d-none">
 
-        <!-- Book image -->
-        <div class="col-md-5">
-            <div class="book-card-media">
-                <img id="details-image" class="book-card-image w-100 d-none" alt="" referrerpolicy="no-referrer" />
+        <section class="listing-details-image">
+            <div class="listing-cover-frame">
+                <img id="details-image" class="d-none" alt="" referrerpolicy="no-referrer" />
 
-                <div id="details-noimage" class="book-card-noimage">
-                    No image available
+                <div id="details-noimage" class="listing-no-image">
+                    <span>CampusLoop</span>
+                    <strong>Book cover unavailable</strong>
                 </div>
             </div>
-        </div>
+            <p class="listing-image-caption">
+                Listed by a student on your campus
+            </p>
+        </section>
 
-        <!-- Book details -->
-        <div class="col-md-7">
-            <h1 id="details-title" class="h2 mb-2"></h1>
+        <section class="listing-details-info">
+            <span class="home-kicker">Available textbook</span>
 
-            <p id="details-author" class="text-secondary"></p>
+            <h1 id="details-title"></h1>
 
-            <h2 id="details-price" class="h3 mb-3"></h2>
+            <p id="details-author" class="listing-author"></p>
 
-            <div class="mb-3">
+            <div class="listing-price-row">
+                <span id="details-price" class="price-sticker"></span>
+            </div>
+
+            <div class="listing-tags">
                 <span id="details-condition" class="badge text-bg-secondary"></span>
-
                 <span id="details-category" class="badge text-bg-secondary"></span>
             </div>
 
-            <h2 class="h5 mt-4">Description</h2>
-            <p id="details-description"></p>
+            <div class="listing-description">
+                <h2>Description</h2>
+                <p id="details-description"></p>
+            </div>
 
-            <hr />
+            <div class="listing-book-info">
+                <h2>Book information</h2>
 
-            <!-- Additional book information -->
-            <h2 class="h5">Book information</h2>
+                <dl>
+                    <div>
+                        <dt>Edition</dt>
+                        <dd id="details-edition"></dd>
+                    </div>
+                    <div>
+                        <dt>Publisher</dt>
+                        <dd id="details-publisher"></dd>
+                    </div>
+                    <div>
+                        <dt>ISBN</dt>
+                        <dd id="details-isbn"></dd>
+                    </div>
+                    <div>
+                        <dt>Publication year</dt>
+                        <dd id="details-year"></dd>
+                    </div>
+                </dl>
+            </div>
 
-            <dl class="row">
-                <dt class="col-sm-4">Edition</dt>
-                <dd id="details-edition" class="col-sm-8"></dd>
+            <div class="listing-seller">
+                <div>
+                    <span class="home-kicker">Sold by</span>
+                    <h2 id="details-seller">Loading seller...</h2>
+                    <p>Connect directly with the seller to ask questions.</p>
+                </div>
 
-                <dt class="col-sm-4">Publisher</dt>
-                <dd id="details-publisher" class="col-sm-8"></dd>
-
-                <dt class="col-sm-4">ISBN</dt>
-                <dd id="details-isbn" class="col-sm-8"></dd>
-
-                <dt class="col-sm-4">Publication year</dt>
-                <dd id="details-year" class="col-sm-8"></dd>
-            </dl>
-
-            <hr />
-
-            <!-- Seller information -->
-            <h2 class="h5">Seller information</h2>
-
-            <p id="details-seller" class="mb-3">
-                Loading seller...
-            </p>
-
-            <a id="details-message" class="btn btn-primary" href="#">
-                Message seller
-            </a>
-        </div>
+                <a id="details-message" class="btn btn-primary" href="#">
+                    Message seller
+                </a>
+            </div>
+        </section>
     </div>
 </main>
 

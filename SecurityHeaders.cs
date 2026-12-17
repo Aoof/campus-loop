@@ -32,7 +32,7 @@ public static class SecurityHeaders
 
     public static string Build(string nonce) => string.Join("; ",
         "default-src 'self'",
-        $"script-src 'self' 'nonce-{nonce}' https://www.gstatic.com",
+        $"script-src 'self' 'nonce-{nonce}' https://www.gstatic.com https://*.firebaseio.com",
         "style-src 'self'",
         "img-src 'self' https: data:",
         "font-src 'self'",
