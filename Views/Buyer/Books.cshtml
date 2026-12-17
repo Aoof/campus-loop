@@ -8,12 +8,15 @@
 
     <div id="browse-error" class="alert alert-danger d-none" role="alert"></div>
 
+   
     <div class="row g-2 mb-4">
-        <div class="col-md-8">
+        <div class="col-md-6">
             <label for="browse-search" class="visually-hidden">Search listings</label>
-            <input id="browse-search" type="search" class="form-control" placeholder="Search by title, author or ISBN" autocomplete="off" />
+            <input id="browse-search" type="search" class="form-control" placeholder="Search by title, author or ISBN"
+                   autocomplete="off" />
         </div>
-        <div class="col-md-4">
+
+        <div class="col-md-3">
             <label for="browse-category" class="visually-hidden">Category</label>
             <select id="browse-category" class="form-select">
                 <option value="">All categories</option>
@@ -22,7 +25,15 @@
                 <option>Other</option>
             </select>
         </div>
+
+        <div class="col-md-3">
+            <label for="browse-condition" class="visually-hidden">Condition</label>
+            <select id="browse-condition" class="form-select">
+                <option value="">All conditions</option>
+            </select>
+        </div>
     </div>
+
 
     <p id="browse-status" class="text-secondary" role="status" aria-live="polite">Loading listings…</p>
     <div id="browse-grid" class="row g-3"></div>
@@ -45,7 +56,14 @@
                     <p class="small mb-0" data-field="description"></p>
                 </div>
                 <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
-                    <a data-field="message" class="btn btn-primary w-100" href="#">Message seller</a>
+                    <div class="d-grid gap-2">
+                        <a data-field="details" class="btn btn-outline-primary" href="#">
+                            View details
+                        </a>
+                        <a data-field="message" class="btn btn-primary" href="#">
+                            Message seller
+                        </a>
+                    </div>
                 </div>
             </article>
         </div>
