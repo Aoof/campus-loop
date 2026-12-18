@@ -13,6 +13,7 @@ import {
     formatPrice,
     friendlyError
 } from "./session.js";
+import { listedTime } from "./listing-rules.js";
 
 const grid = document.getElementById("browse-grid");
 const template = document.getElementById("browse-card-template");
@@ -185,8 +186,7 @@ onValue(
 
         // Sort newest listings first.
         books.sort(function (a, b) {
-            return (b.createdAt || "")
-                .localeCompare(a.createdAt || "");
+            return listedTime(b) - listedTime(a);
         });
 
         populateConditions();

@@ -104,6 +104,11 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseSecurityHeaders();
+// Pages get a styled error page for a bare 404; API and hub calls keep their plain status codes.
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/api")
+        && !context.Request.Path.StartsWithSegments("/hubs"),
+    branch => branch.UseStatusCodePagesWithReExecute("/Home/Status/{0}"));
 app.UseRouting();
 
 app.UseAuthentication();

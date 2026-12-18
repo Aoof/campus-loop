@@ -2,7 +2,7 @@
     ViewData["Title"] = "Listing Details";
 }
 
-<main class="listing-details-page py-4 py-lg-5" data-auth-gate>
+<main class="listing-details-page py-4 py-lg-5" data-auth-gate data-id="@ViewData["ListingId"]">
 
     <a asp-controller="Buyer" asp-action="Books" class="crumb">
         &larr; Back to listings

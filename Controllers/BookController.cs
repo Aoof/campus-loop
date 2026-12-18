@@ -93,11 +93,13 @@ public class BookController : Controller
 
     public IActionResult Edit(string id)
     {
+        if (!ListingId.IsValid(id)) return NotFound();
         return View("~/Views/Seller/Edit.cshtml", new Book { Id = id });
     }
 
     public IActionResult Delete(string id)
     {
+        if (!ListingId.IsValid(id)) return NotFound();
         return View("~/Views/Seller/Delete.cshtml", new Book { Id = id });
     }
 }

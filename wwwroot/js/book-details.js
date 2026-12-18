@@ -3,7 +3,6 @@ import { db, get, ref } from "./firebase.js";
 
 import {
     requireUser,
-    readProfile,
     formatPrice,
     friendlyError
 } from "./session.js";
@@ -29,14 +28,8 @@ async function loadDetails() {
         // Make sure the visitor is signed in.
         const { user } = await requireUser();
 
-        // Get the listing ID from the URL.
-        const segments = window.location.pathname
-            .split("/")
-            .filter(Boolean);
-
-        const bookId = decodeURIComponent(
-            segments[segments.length - 1] || ""
-        );
+        // The server validated the id and put it on the page.
+        const bookId = document.querySelector("main[data-id]")?.dataset.id || "";
 
         if (!bookId) {
             showError("Listing not found.");
@@ -99,7 +92,9 @@ async function loadDetails() {
 
         // Retrieve the seller's profile.
         try {
-            const seller = await readProfile(book.sellerId);
+            // users/{uid} is owner-only; other users read publicProfiles.
+            const snapshot = await get(ref(db, `publicProfiles/${book.sellerId}`));
+            const seller = snapshot.exists() ? snapshot.val() : null;
 
             display(
                 "details-seller",

@@ -33,12 +33,18 @@ window.addEventListener("campusloop:unread", function (event) {
     setUnread(event.detail.count);
 });
 
-if (onMessagesPage) messagesLink.classList.add("active", "fw-semibold");
+if (onMessagesPage) {
+    messagesLink.classList.add("active", "fw-semibold");
+    messagesLink.setAttribute("aria-current", "page");
+}
 
 // Chat needs a verified email; for everyone else the badge just stays hidden.
 async function loadChatState(user) {
     if (!user.emailVerified) return;
-    const chat = await import("./chat/api.js");
+    let chat;
+    try {
+        chat = await import("./chat/api.js");
+    } catch (error) { return; /* offline or a stale cached module: the nav still works without chat */ }
 
     // Give this browser chat keys early, so buyers can message a seller who hasn't opened Messages yet.
     const flag = `campusloop.chatDevice.${user.uid}`;
@@ -74,7 +80,7 @@ onAuthStateChanged(auth, async function (user) {
         dashboard.href = "/Buyer/Index";
     }
 
-    loadChatState(user);
+    loadChatState(user).catch(function () { /* the badge is optional */ });
 });
 
 logoutButton.addEventListener("click", async function () {

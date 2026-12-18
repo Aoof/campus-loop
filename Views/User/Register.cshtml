@@ -3,7 +3,7 @@
     ViewData["Title"] = "Create an account";
 }
 
-<main class="py-4 py-lg-5">
+<main class="py-4 py-lg-5" data-auth-gate>
     <div class="row justify-content-center">
         <div class="col-md-9 col-lg-6">
             <div class="card">
@@ -14,12 +14,13 @@
                     </div>
 
                     <div id="error" class="alert alert-danger d-none" role="alert"></div>
-                    <div id="success" class="alert alert-success d-none" role="alert"></div>
+                    <div id="success" class="alert alert-success d-none" role="status"></div>
+                    <a id="continue-link" class="btn btn-primary btn-lg w-100 d-none" href="/Buyer/Index">Continue to your dashboard</a>
 
                     <form id="register-form">
                         <div class="mb-3">
                             <label asp-for="FullName" class="form-label fw-semibold"></label>
-                            <input asp-for="FullName" class="form-control form-control-lg" autocomplete="name" />
+                            <input asp-for="FullName" class="form-control form-control-lg" autocomplete="name" maxlength="80" />
                             <span asp-validation-for="FullName" class="text-danger"></span>
                         </div>
 
@@ -36,13 +37,13 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="ConfirmPassword" class="form-label fw-semibold">Confirm password</label>
-                            <input id="ConfirmPassword" name="ConfirmPassword" type="password"
-                                   class="form-control form-control-lg" autocomplete="new-password" required />
+                            <label asp-for="ConfirmPassword" class="form-label fw-semibold"></label>
+                            <input asp-for="ConfirmPassword" class="form-control form-control-lg" autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
                         </div>
 
                         <div class="mb-4">
-                            <label asp-for="Role" class="form-label fw-semibold">Account type</label>
+                            <label asp-for="Role" class="form-label fw-semibold"></label>
                             <select asp-for="Role" class="form-select form-select-lg">
                                 <option value="">Choose Buyer or Seller</option>
                                 <option value="Buyer">Buyer (I want to buy books)</option>

@@ -9,3 +9,5 @@ obj/
 chat.db*
 tests/**/bin/
 tests/**/obj/
+node_modules/
+*-debug.log

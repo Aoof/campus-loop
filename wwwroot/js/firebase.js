@@ -2,7 +2,9 @@ import { initializeApp } from
     "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
-    getAuth,
+    initializeAuth,
+    indexedDBLocalPersistence,
+    browserLocalPersistence,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
     sendPasswordResetEmail,
@@ -13,7 +15,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
-    getDatabase, ref, set, get, child, push, remove, onValue,
+    getDatabase, ref, set, get, child, push, remove, onValue, update, serverTimestamp,
     query, orderByChild, equalTo
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
@@ -30,7 +32,11 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-export const auth = getAuth(app);
+// Email/password only, so no popup/redirect resolver: getAuth() would add one, and on mobile
+// browsers that resolver loads Google's gapi script, which our CSP (correctly) blocks.
+export const auth = initializeAuth(app, {
+    persistence: [indexedDBLocalPersistence, browserLocalPersistence]
+});
 export const db = getDatabase(app);
 
 export {
@@ -48,6 +54,8 @@ export {
     push,
     remove,
     onValue,
+    update,
+    serverTimestamp,
     query,
     orderByChild,
     equalTo
