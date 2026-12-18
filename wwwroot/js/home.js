@@ -1,5 +1,6 @@
 import { db, ref, get, query, orderByChild, equalTo } from "./firebase.js";
 import { currentUser, readProfile, revealGatedContent, formatPrice } from "./session.js";
+import { listedTime } from "./listing-rules.js";
 
 const $ = id => document.getElementById(id);
 
@@ -70,7 +71,7 @@ async function loadListings(user, isSeller) {
             const book = child.val();
             if (book) books.push({ ...book, id: child.key });
         });
-        books.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        books.sort((a, b) => listedTime(b) - listedTime(a));
 
         fill("stat-available", books.length);
         if (isSeller) fill("stat-mine", books.filter(b => b.sellerId === user.uid).length);

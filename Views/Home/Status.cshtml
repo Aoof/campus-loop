@@ -1,0 +1,12 @@
+@model int
+@{
+    var notFound = Model == 404;
+}
+
+<main class="page-narrow py-4 py-lg-5">
+    <h1 class="mb-3">@(notFound ? "Page not found" : "Something went wrong")</h1>
+    <p class="text-secondary">
+        @(notFound ? "We couldn't find that page." : "The page couldn't be shown.")
+        Go back to the <a asp-controller="Home" asp-action="Index">home page</a>.
+    </p>
+</main>

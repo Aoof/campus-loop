@@ -2,9 +2,11 @@ import {
     db,
     push,
     ref,
-    set
+    set,
+    serverTimestamp
 } from "./firebase.js";
 import { requireUser, friendlyError, apiFetch } from "./session.js";
+import { LISTING_LIMITS, clip, validateListing } from "./listing-rules.js";
 
 const form = document.getElementById("create-book-form");
 const error = document.getElementById("error");
@@ -35,8 +37,9 @@ function fillBookFields(item, searchedIsbn) {
     form.elements["Author"].value = (info.authors || []).join(", ");
 
     if (info.description) {
-        form.elements["Description"].value =
-            new DOMParser().parseFromString(info.description, "text/html").body.textContent.trim();
+        form.elements["Description"].value = clip(
+            new DOMParser().parseFromString(info.description, "text/html").body.textContent.trim(),
+            LISTING_LIMITS.description);
     }
 
     form.elements["ISBN"].value = isbn ? isbn.identifier : searchedIsbn;
@@ -125,6 +128,23 @@ lookupButton.addEventListener("click", async function () {
     }
 });
 
+function readListingFields(form) {
+    const value = name => form.elements[name].value.trim();
+    return {
+        title: value("Title"),
+        edition: value("Edition"),
+        author: value("Author"),
+        description: value("Description"),
+        price: parseFloat(form.elements["Price"].value),
+        condition: form.elements["Condition"].value,
+        category: form.elements["Category"].value,
+        imageUrl: value("ImageUrl"),
+        isbn: value("ISBN"),
+        publisher: value("Publisher"),
+        publicationYear: value("PublicationYear")
+    };
+}
+
 function showError(text) {
     error.textContent = text;
     error.classList.remove("d-none");
@@ -136,14 +156,10 @@ form.addEventListener("submit", async function (event) {
     event.preventDefault();
     error.classList.add("d-none");
 
-    const title = form.elements["Title"].value.trim();
-    const description = form.elements["Description"].value.trim();
-    const price = parseFloat(form.elements["Price"].value);
-    const condition = form.elements["Condition"].value;
-    const category = form.elements["Category"].value;
-
-    if (!title || !description || Number.isNaN(price) || price < 0 || !condition || !category) {
-        showError("Please complete all required listing fields.");
+    const fields = readListingFields(form);
+    const problem = validateListing(fields);
+    if (problem) {
+        showError(problem);
         return;
     }
 
@@ -157,20 +173,21 @@ form.addEventListener("submit", async function (event) {
         await set(newRef, {
             id: newRef.key,
             sellerId: user.uid,
-            title: title,
-            edition: form.elements["Edition"].value.trim(),
-            author: form.elements["Author"].value.trim(),
-            description: description,
-            price: price,
-            condition: condition,
-            category: category,
-            imageUrl: form.elements["ImageUrl"].value.trim(),
-            isbn: form.elements["ISBN"].value.trim(),
-            publisher: form.elements["Publisher"].value.trim(),
-            publicationYear: form.elements["PublicationYear"].value.trim(),
+            title: fields.title,
+            edition: fields.edition,
+            author: fields.author,
+            description: fields.description,
+            price: fields.price,
+            condition: fields.condition,
+            category: fields.category,
+            imageUrl: fields.imageUrl,
+            isbn: fields.isbn,
+            publisher: fields.publisher,
+            publicationYear: fields.publicationYear,
             status: "Available",
             createdAt: now,
-            updatedAt: now
+            updatedAt: now,
+            listedAt: serverTimestamp()
         });
 
         sessionStorage.setItem("bookMessage", "Listing created successfully.");

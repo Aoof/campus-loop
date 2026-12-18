@@ -7,7 +7,9 @@ import {
     set,
     signOut
 } from "./firebase.js";
-import { friendlyError, dashboardFor, currentUser, readProfile, revealGatedContent } from "./session.js";
+import {
+    friendlyError, formIsValid, landingUrl, redirectIfSignedIn, readProfile, revealGatedContent
+} from "./session.js";
 
 const form = document.getElementById("login-form");
 const error = document.getElementById("error");
@@ -17,6 +19,7 @@ const resetEmail = document.getElementById("reset-email");
 const resetError = document.getElementById("reset-error");
 const resetSuccess = document.getElementById("reset-success");
 const resetButton = document.getElementById("send-reset-email");
+const resetToggle = document.getElementById("show-reset-form");
 
 function showResetError(message) {
     resetError.textContent = message;
@@ -30,16 +33,19 @@ function showResetSuccess(message) {
     resetError.classList.add("d-none");
 }
 
-document.getElementById("show-reset-form").addEventListener("click", function () {
+resetToggle.addEventListener("click", function () {
     resetPanel.classList.remove("d-none");
+    resetToggle.setAttribute("aria-expanded", "true");
     resetEmail.value = form.elements["Email"].value.trim();
     resetEmail.focus();
 });
 
 document.getElementById("hide-reset-form").addEventListener("click", function () {
     resetPanel.classList.add("d-none");
+    resetToggle.setAttribute("aria-expanded", "false");
     resetError.classList.add("d-none");
     resetSuccess.classList.add("d-none");
+    resetToggle.focus();
 });
 
 resetForm.addEventListener("submit", async function (event) {
@@ -73,6 +79,9 @@ function showError(message) {
 
 form.addEventListener("submit", async function (event) {
     event.preventDefault();
+
+    // Invalid fields already show their own inline message; don't send anything to Firebase.
+    if (!formIsValid(form)) return;
 
     const email = form.elements["Email"].value.trim();
     const password = form.elements["Password"].value;
@@ -112,7 +121,8 @@ form.addEventListener("submit", async function (event) {
             });
         } catch (profileError) { }
 
-        window.location.href = dashboardFor(profile.role);
+        window.location.replace(landingUrl(profile.role));
+        await new Promise(function () { });
     } catch (firebaseError) {
         showError(friendlyError(firebaseError));
     } finally {
@@ -120,19 +130,15 @@ form.addEventListener("submit", async function (event) {
     }
 });
 
-// Already signed in (e.g. a returning visitor)? Go straight to the dashboard instead of showing the form.
-const existing = await currentUser();
+// Already signed in (e.g. a returning visitor)? Go straight on instead of showing the form.
+const session = await redirectIfSignedIn();
+const existing = session.user;
 if (existing) {
-    try {
-        const profile = await readProfile(existing.uid);
-        if (profile && (profile.role === "Buyer" || profile.role === "Seller")) {
-            window.location.replace(dashboardFor(profile.role));
-            await new Promise(function () { });
-        }
+    if (session.error) {
+        showError(friendlyError(session.error));
+    } else {
         await signOut(auth);
         showError("Your user profile was not found.");
-    } catch (firebaseError) {
-        showError(friendlyError(firebaseError));
     }
 }
 if (new URLSearchParams(window.location.search).get("reason") === "profile" && !existing) {

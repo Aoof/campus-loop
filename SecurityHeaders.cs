@@ -53,6 +53,7 @@ public static class SecurityHeaders
             var headers = context.Response.Headers;
             headers["Content-Security-Policy"] = Build(nonce);
             headers["X-Content-Type-Options"] = "nosniff";
+            headers["Cross-Origin-Opener-Policy"] = "same-origin";
             headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
             headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";
             return Task.CompletedTask;

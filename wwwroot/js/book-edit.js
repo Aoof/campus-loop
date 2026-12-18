@@ -5,6 +5,7 @@ import {
     set
 } from "./firebase.js";
 import { requireUser, friendlyError } from "./session.js";
+import { validateListing } from "./listing-rules.js";
 
 const form = document.getElementById("edit-book-form");
 const error = document.getElementById("error");
@@ -27,37 +28,40 @@ form.addEventListener("submit", async function (event) {
     if (!book || !user) return;
     error.classList.add("d-none");
 
-    const title = form.elements["Title"].value.trim();
-    const description = form.elements["Description"].value.trim();
-    const price = parseFloat(form.elements["Price"].value);
-    const condition = form.elements["Condition"].value;
-    const category = form.elements["Category"].value;
-
-    if (!title || !description || Number.isNaN(price) || price < 0 || !condition || !category) {
-        showError("Please complete all required listing fields.");
+    const value = name => form.elements[name].value.trim();
+    const fields = {
+        title: value("Title"),
+        edition: value("Edition"),
+        author: value("Author"),
+        description: value("Description"),
+        price: parseFloat(form.elements["Price"].value),
+        condition: form.elements["Condition"].value,
+        category: form.elements["Category"].value,
+        imageUrl: value("ImageUrl"),
+        isbn: value("ISBN"),
+        publisher: value("Publisher"),
+        publicationYear: value("PublicationYear")
+    };
+    const problem = validateListing(fields);
+    if (problem) {
+        showError(problem);
         return;
     }
 
     submitButton.disabled = true;
     try {
-        await set(ref(db, `books/${id}`), {
-            ...book,
+        // An explicit whitelist (not ...book): the rules reject unknown fields, and createdAt/listedAt
+        // must carry over unchanged.
+        const next = {
             id: id,
             sellerId: user.uid,
-            title: title,
-            edition: form.elements["Edition"].value.trim(),
-            author: form.elements["Author"].value.trim(),
-            description: description,
-            price: price,
-            condition: condition,
-            category: category,
-            imageUrl: form.elements["ImageUrl"].value.trim(),
-            isbn: form.elements["ISBN"].value.trim(),
-            publisher: form.elements["Publisher"].value.trim(),
-            publicationYear: form.elements["PublicationYear"].value.trim(),
+            ...fields,
             status: form.elements["Status"].value,
             updatedAt: new Date().toISOString()
-        });
+        };
+        if (typeof book.createdAt === "string") next.createdAt = book.createdAt;
+        if (typeof book.listedAt === "number") next.listedAt = book.listedAt;
+        await set(ref(db, `books/${id}`), next);
 
         sessionStorage.setItem("bookMessage", "Listing updated successfully.");
         window.location.href = "/Seller/Listings";

@@ -5,13 +5,14 @@ import {
     sendEmailVerification,
     deleteUser,
     ref,
-    set
+    update
 } from "./firebase.js";
-import { friendlyError } from "./session.js";
+import { friendlyError, formIsValid, dashboardFor, redirectIfSignedIn, revealGatedContent } from "./session.js";
 
 const form = document.getElementById("register-form");
 const error = document.getElementById("error");
 const success = document.getElementById("success");
+const continueLink = document.getElementById("continue-link");
 
 function showError(message) {
     error.textContent = message;
@@ -28,6 +29,9 @@ function showSuccess(message) {
 form.addEventListener("submit", async function (event) {
     event.preventDefault();
 
+    // Invalid fields already show their own inline message; don't send anything to Firebase.
+    if (!formIsValid(form)) return;
+
     const fullName = form.elements["FullName"].value.trim();
     const email = form.elements["Email"].value.trim();
     const password = form.elements["Password"].value;
@@ -39,8 +43,13 @@ form.addEventListener("submit", async function (event) {
         return;
     }
 
+    if (fullName.length > 80) {
+        showError("Full name must be 80 characters or fewer.");
+        return;
+    }
+
     if (password.length < 6) {
-        showError("Password must contain at least 6 characters.");
+        showError("Password must be at least 6 characters.");
         return;
     }
 
@@ -62,16 +71,19 @@ form.addEventListener("submit", async function (event) {
         const credential = await createUserWithEmailAndPassword(auth, email, password);
         user = credential.user;
 
-        await set(ref(db, `users/${user.uid}`), {
-            id: user.uid,
-            fullName: fullName,
-            email: email,
-            role: role,
-            createdAt: new Date().toISOString()
-        });
-        await set(ref(db, `publicProfiles/${user.uid}`), {
-            fullName: fullName,
-            role: role
+        // One multi-path write: both profile nodes are created together or not at all.
+        await update(ref(db), {
+            [`users/${user.uid}`]: {
+                id: user.uid,
+                fullName: fullName,
+                email: email,
+                role: role,
+                createdAt: new Date().toISOString()
+            },
+            [`publicProfiles/${user.uid}`]: {
+                fullName: fullName,
+                role: role
+            }
         });
 
         try {
@@ -82,9 +94,11 @@ form.addEventListener("submit", async function (event) {
 
         showSuccess("Account created. Check your email to verify your address.");
 
-        window.setTimeout(function () {
-            window.location.href = "/User/Login";
-        }, 1200);
+        // Stay here so the message can be read; the visitor is already signed in.
+        form.classList.add("d-none");
+        continueLink.href = dashboardFor(role);
+        continueLink.classList.remove("d-none");
+        continueLink.focus();
     } catch (firebaseError) {
         if (user) {
             // Profile write failed: remove the half-created account so the email can be reused.
@@ -94,3 +108,7 @@ form.addEventListener("submit", async function (event) {
         submitButton.disabled = false;
     }
 });
+
+// Already signed in? There is nothing to register; go to the dashboard.
+await redirectIfSignedIn();
+revealGatedContent();

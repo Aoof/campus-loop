@@ -19,12 +19,13 @@ public class BuyerController : Controller
 
     public IActionResult Details(string id)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if (!ListingId.IsValid(id))
         {
             return NotFound();
         }
 
         ViewData["Title"] = "Listing Details";
+        ViewData["ListingId"] = id;
         return View();
     }
 }

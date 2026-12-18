@@ -516,3 +516,15 @@ main .lead { color: var(--cl-muted); }
   .listing-seller .btn { width: 100%; }
   .dashboard-feature { min-height: 270px; }
 }
+
+/* Touch targets: links and toggles that sit in running text or footers get a 44px hit area on phones. */
+@media (max-width: 767.98px), (pointer: coarse) {
+  .site-footer a,
+  #show-reset-form,
+  main .card-body > p > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .navbar-toggler { min-width: 44px; min-height: 44px; }
+}

@@ -6,14 +6,23 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid && (!data.exists() || (newData.child('role').val() === data.child('role').val() || (data.child('role').val() === 'Buyer' && newData.child('role').val() === 'Seller')))",
-        ".validate": "newData.hasChildren(['id','fullName','email','role']) && newData.child('id').val() === $uid && (newData.child('role').val() === 'Buyer' || newData.child('role').val() === 'Seller') && newData.child('fullName').isString() && newData.child('fullName').val().length <= 80"
+        ".validate": "newData.hasChildren(['id','fullName','email','role']) && newData.child('id').val() === $uid && (newData.child('role').val() === 'Buyer' || newData.child('role').val() === 'Seller')",
+        "id": { ".validate": true },
+        "fullName": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "email": { ".validate": "newData.isString() && newData.val().length <= 254 && auth.token.email != null && newData.val().toLowerCase() === auth.token.email.toLowerCase()" },
+        "role": { ".validate": true },
+        "createdAt": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "$other": { ".validate": false }
       }
     },
     "publicProfiles": {
       "$uid": {
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['fullName','role']) && newData.child('fullName').isString() && newData.child('fullName').val().length <= 80 && (newData.child('role').val() === 'Buyer' || newData.child('role').val() === 'Seller') && (!data.exists() || newData.child('role').val() === data.child('role').val() || (data.child('role').val() === 'Buyer' && newData.child('role').val() === 'Seller'))"
+        ".validate": "newData.hasChildren(['fullName','role']) && newData.child('fullName').isString() && newData.child('fullName').val().length <= 80 && (newData.child('role').val() === 'Buyer' || newData.child('role').val() === 'Seller') && (!data.exists() || newData.child('role').val() === data.child('role').val() || (data.child('role').val() === 'Buyer' && newData.child('role').val() === 'Seller'))",
+        "fullName": { ".validate": true },
+        "role": { ".validate": true },
+        "$other": { ".validate": false }
       }
     },
     "books": {
@@ -21,7 +30,25 @@
       ".indexOn": ["sellerId", "status"],
       "$bookId": {
         ".write": "auth != null && ((!data.exists() && newData.child('sellerId').val() === auth.uid && root.child('users').child(auth.uid).child('role').val() === 'Seller') || (data.exists() && data.child('sellerId').val() === auth.uid && (!newData.exists() || newData.child('sellerId').val() === auth.uid)))",
-        ".validate": "newData.hasChildren(['sellerId','title','description','price','condition','category','status']) && newData.child('title').isString() && newData.child('title').val().length <= 200 && newData.child('description').isString() && newData.child('description').val().length <= 5000 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('price').val() <= 10000 && newData.child('status').val().matches(/^(Available|Sold|Unavailable)$/) && (!newData.child('imageUrl').exists() || newData.child('imageUrl').val() === '' || newData.child('imageUrl').val().beginsWith('https://'))"
+        ".validate": "newData.hasChildren(['sellerId','title','description','price','condition','category','status']) && newData.child('status').val().matches(/^(Available|Sold|Unavailable)$/) && (!data.exists() || newData.child('createdAt').val() === data.child('createdAt').val()) && newData.child('listedAt').val() === (data.exists() ? data.child('listedAt').val() : now)",
+        "id": { ".validate": "newData.isString() && newData.val().length <= 64" },
+        "sellerId": { ".validate": "newData.isString() && newData.val().length <= 128" },
+        "title": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+        "description": { ".validate": "newData.isString() && newData.val().length <= 5000" },
+        "price": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000" },
+        "condition": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "category": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "status": { ".validate": true },
+        "edition": { ".validate": "newData.isString() && newData.val().length <= 50" },
+        "author": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "isbn": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "publisher": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "publicationYear": { ".validate": "newData.isString() && newData.val().length <= 4" },
+        "imageUrl": { ".validate": "newData.isString() && newData.val().length <= 2000 && (newData.val() === '' || newData.val().beginsWith('https://'))" },
+        "createdAt": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "updatedAt": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "listedAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
       }
     }
   }
